@@ -1,0 +1,2714 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Electricity Study Guide - Minecraft Edition</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap');
+
+  :root {
+    --dirt-brown: #8B6914;
+    --grass-green: #5D8C2A;
+    --stone-gray: #7F7F7F;
+    --dark-stone: #4A4A4A;
+    --creeper-green: #4CAF50;
+    --diamond-blue: #4AEDD9;
+    --redstone-red: #D32F2F;
+    --gold-yellow: #FFD700;
+    --obsidian: #1a1a2e;
+    --ender-purple: #9B59B6;
+    --sky-blue: #87CEEB;
+    --lava-orange: #FF6600;
+    --xp-green: #7FFF00;
+    --bedrock: #111111;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Press Start 2P', monospace;
+    background-color: var(--obsidian);
+    color: #fff;
+    min-height: 100vh;
+    image-rendering: pixelated;
+    overflow-x: hidden;
+  }
+
+  /* Pixel grid background */
+  body::before {
+    content: '';
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background-image:
+      linear-gradient(rgba(255,255,255,.02) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,.02) 1px, transparent 1px);
+    background-size: 16px 16px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* Header */
+  .header {
+    background: linear-gradient(180deg, var(--grass-green) 0%, var(--dirt-brown) 100%);
+    border-bottom: 4px solid #5a4a1a;
+    padding: 20px;
+    text-align: center;
+    position: relative;
+    z-index: 1;
+  }
+
+  .header h1 {
+    font-size: clamp(14px, 3vw, 24px);
+    color: var(--gold-yellow);
+    text-shadow: 3px 3px 0px #000, -1px -1px 0px #000;
+    margin-bottom: 8px;
+    letter-spacing: 2px;
+  }
+
+  .header .subtitle {
+    font-size: clamp(8px, 1.5vw, 11px);
+    color: #ddd;
+    text-shadow: 2px 2px 0px #000;
+  }
+
+  /* XP Bar */
+  .xp-bar-container {
+    max-width: 500px;
+    margin: 12px auto 0;
+    background: #222;
+    border: 3px solid #000;
+    border-radius: 2px;
+    height: 20px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .xp-bar-fill {
+    height: 100%;
+    background: linear-gradient(180deg, var(--xp-green) 0%, #4a8c00 100%);
+    transition: width 0.5s ease;
+    box-shadow: inset 0 -2px 0 rgba(0,0,0,0.3);
+  }
+
+  .xp-bar-text {
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    font-size: 8px;
+    color: #fff;
+    text-shadow: 1px 1px 0 #000;
+    z-index: 2;
+  }
+
+  /* Nav Tabs */
+  .nav {
+    display: flex;
+    justify-content: center;
+    gap: 4px;
+    padding: 12px 8px;
+    flex-wrap: wrap;
+    position: relative;
+    z-index: 1;
+  }
+
+  .nav button {
+    font-family: 'Press Start 2P', monospace;
+    font-size: clamp(7px, 1.2vw, 10px);
+    padding: 10px 14px;
+    border: 3px solid #000;
+    cursor: pointer;
+    background: linear-gradient(180deg, #888 0%, #555 100%);
+    color: #ddd;
+    text-shadow: 1px 1px 0 #000;
+    box-shadow: inset 0 2px 0 rgba(255,255,255,0.15), inset 0 -2px 0 rgba(0,0,0,0.3);
+    transition: all 0.1s;
+    position: relative;
+  }
+
+  .nav button:hover {
+    background: linear-gradient(180deg, #999 0%, #666 100%);
+    transform: translateY(-1px);
+  }
+
+  .nav button:active, .nav button.active {
+    background: linear-gradient(180deg, var(--grass-green) 0%, #3a6e15 100%);
+    color: #fff;
+    transform: translateY(1px);
+    box-shadow: inset 0 2px 0 rgba(0,0,0,0.3);
+  }
+
+  /* Main Content */
+  .main {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 16px;
+    position: relative;
+    z-index: 1;
+  }
+
+  .section { display: none; }
+  .section.active { display: block; }
+
+  /* Minecraft-style Panel */
+  .mc-panel {
+    background: linear-gradient(180deg, #3a3a3a 0%, #2a2a2a 100%);
+    border: 4px solid #111;
+    box-shadow: inset 0 2px 0 rgba(255,255,255,0.08), inset 0 -2px 0 rgba(0,0,0,0.4), 4px 4px 0 rgba(0,0,0,0.3);
+    margin-bottom: 16px;
+    padding: 16px;
+  }
+
+  .mc-panel h2 {
+    font-size: clamp(10px, 2vw, 14px);
+    color: var(--gold-yellow);
+    text-shadow: 2px 2px 0 #000;
+    margin-bottom: 12px;
+    border-bottom: 2px solid #555;
+    padding-bottom: 8px;
+  }
+
+  .mc-panel h3 {
+    font-size: clamp(8px, 1.5vw, 11px);
+    color: var(--diamond-blue);
+    text-shadow: 1px 1px 0 #000;
+    margin: 12px 0 6px;
+  }
+
+  /* Term Card */
+  .term-card {
+    background: #222;
+    border: 3px solid #444;
+    padding: 12px;
+    margin-bottom: 10px;
+    position: relative;
+    transition: border-color 0.2s;
+  }
+
+  .term-card:hover {
+    border-color: var(--grass-green);
+  }
+
+  .term-name {
+    font-size: clamp(8px, 1.3vw, 11px);
+    color: var(--xp-green);
+    text-shadow: 1px 1px 0 #000;
+    margin-bottom: 6px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .term-name .icon {
+    font-size: 16px;
+    line-height: 1;
+  }
+
+  .term-def {
+    font-size: clamp(7px, 1.1vw, 9px);
+    color: #ccc;
+    line-height: 1.8;
+  }
+
+  /* Flashcard Mode */
+  .flashcard-area {
+    perspective: 1000px;
+    margin: 20px auto;
+    max-width: 600px;
+  }
+
+  .flashcard {
+    width: 100%;
+    min-height: 250px;
+    cursor: pointer;
+    position: relative;
+    transform-style: preserve-3d;
+    transition: transform 0.5s;
+  }
+
+  .flashcard.flipped { transform: rotateY(180deg); }
+
+  .flashcard-face {
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    backface-visibility: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    border: 4px solid #111;
+    text-align: center;
+  }
+
+  .flashcard-front {
+    background: linear-gradient(135deg, #2d5a1e 0%, #1a3a10 100%);
+    box-shadow: inset 0 0 30px rgba(0,0,0,0.3);
+  }
+
+  .flashcard-front .card-label {
+    font-size: 8px;
+    color: var(--gold-yellow);
+    margin-bottom: 16px;
+    text-shadow: 1px 1px 0 #000;
+  }
+
+  .flashcard-front .card-term {
+    font-size: clamp(12px, 2.5vw, 18px);
+    color: #fff;
+    text-shadow: 2px 2px 0 #000;
+  }
+
+  .flashcard-front .tap-hint {
+    font-size: 7px;
+    color: #8f8;
+    margin-top: 20px;
+    animation: pulse 2s infinite;
+  }
+
+  .flashcard-back {
+    background: linear-gradient(135deg, #1a2a4a 0%, #0f1a2e 100%);
+    box-shadow: inset 0 0 30px rgba(0,0,0,0.3);
+    transform: rotateY(180deg);
+  }
+
+  .flashcard-back .card-label {
+    font-size: 8px;
+    color: var(--diamond-blue);
+    margin-bottom: 12px;
+    text-shadow: 1px 1px 0 #000;
+  }
+
+  .flashcard-back .card-def {
+    font-size: clamp(8px, 1.4vw, 11px);
+    color: #ddd;
+    line-height: 1.9;
+    text-shadow: 1px 1px 0 #000;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.4; }
+  }
+
+  .flashcard-controls {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    margin-top: 16px;
+    flex-wrap: wrap;
+  }
+
+  .mc-btn {
+    font-family: 'Press Start 2P', monospace;
+    font-size: clamp(7px, 1.2vw, 10px);
+    padding: 12px 20px;
+    border: 3px solid #000;
+    cursor: pointer;
+    color: #fff;
+    text-shadow: 1px 1px 0 #000;
+    box-shadow: inset 0 2px 0 rgba(255,255,255,0.15), inset 0 -2px 0 rgba(0,0,0,0.3), 3px 3px 0 rgba(0,0,0,0.3);
+    transition: all 0.1s;
+  }
+
+  .mc-btn:active {
+    transform: translateY(2px);
+    box-shadow: inset 0 2px 0 rgba(0,0,0,0.3);
+  }
+
+  .btn-green { background: linear-gradient(180deg, var(--creeper-green) 0%, #2E7D32 100%); }
+  .btn-red { background: linear-gradient(180deg, var(--redstone-red) 0%, #a02020 100%); }
+  .btn-blue { background: linear-gradient(180deg, #2196F3 0%, #1565C0 100%); }
+  .btn-purple { background: linear-gradient(180deg, var(--ender-purple) 0%, #6a2d8a 100%); }
+  .btn-gold { background: linear-gradient(180deg, #FFA000 0%, #c77800 100%); }
+
+  .flashcard-progress {
+    text-align: center;
+    font-size: 9px;
+    color: #aaa;
+    margin-top: 10px;
+  }
+
+  /* Quiz Mode */
+  .quiz-question {
+    font-size: clamp(9px, 1.5vw, 12px);
+    color: #fff;
+    margin-bottom: 16px;
+    line-height: 1.8;
+  }
+
+  .quiz-options {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .quiz-option {
+    font-family: 'Press Start 2P', monospace;
+    font-size: clamp(7px, 1.1vw, 9px);
+    padding: 12px 16px;
+    border: 3px solid #555;
+    background: #2a2a2a;
+    color: #ddd;
+    text-align: left;
+    cursor: pointer;
+    line-height: 1.7;
+    transition: all 0.15s;
+    text-shadow: 1px 1px 0 #000;
+  }
+
+  .quiz-option:hover:not(.disabled) {
+    border-color: var(--diamond-blue);
+    background: #333;
+  }
+
+  .quiz-option.correct {
+    border-color: var(--xp-green);
+    background: #1a3a10;
+    color: var(--xp-green);
+  }
+
+  .quiz-option.wrong {
+    border-color: var(--redstone-red);
+    background: #3a1010;
+    color: var(--redstone-red);
+  }
+
+  .quiz-option.disabled { cursor: default; opacity: 0.6; }
+  .quiz-option.disabled.correct { opacity: 1; }
+
+  .quiz-feedback {
+    margin-top: 12px;
+    padding: 12px;
+    font-size: clamp(8px, 1.2vw, 10px);
+    line-height: 1.7;
+    border: 3px solid #333;
+    display: none;
+  }
+
+  .quiz-feedback.show { display: block; }
+  .quiz-feedback.correct-fb { border-color: var(--xp-green); color: var(--xp-green); background: rgba(127,255,0,0.05); }
+  .quiz-feedback.wrong-fb { border-color: var(--redstone-red); color: #ff8888; background: rgba(255,0,0,0.05); }
+
+  .quiz-score-bar {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 16px;
+    font-size: 9px;
+  }
+
+  .quiz-score-bar .hearts {
+    color: var(--redstone-red);
+    font-size: 14px;
+    letter-spacing: 4px;
+  }
+
+  .quiz-score-bar .score-text {
+    color: var(--gold-yellow);
+  }
+
+  /* Table styling */
+  .mc-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 12px 0;
+    font-size: clamp(6px, 1vw, 8px);
+  }
+
+  .mc-table th {
+    background: #444;
+    color: var(--gold-yellow);
+    padding: 8px;
+    border: 2px solid #555;
+    text-shadow: 1px 1px 0 #000;
+  }
+
+  .mc-table td {
+    background: #2a2a2a;
+    color: #ccc;
+    padding: 8px;
+    border: 2px solid #444;
+  }
+
+  .mc-table tr:hover td { background: #333; }
+
+  /* Color band display */
+  .color-band {
+    display: inline-block;
+    width: 14px;
+    height: 14px;
+    border: 2px solid #000;
+    vertical-align: middle;
+    margin: 0 2px;
+    image-rendering: pixelated;
+  }
+
+  .band-black { background: #111; }
+  .band-brown { background: #8B4513; }
+  .band-red { background: #D32F2F; }
+  .band-orange { background: #FF6600; }
+  .band-yellow { background: #FFD700; }
+  .band-green { background: #4CAF50; }
+  .band-blue { background: #2196F3; }
+  .band-purple { background: #9B59B6; }
+
+  /* Match Game */
+  .match-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin: 16px 0;
+  }
+
+  .match-col-header {
+    font-size: 9px;
+    color: var(--gold-yellow);
+    text-align: center;
+    padding: 8px;
+    text-shadow: 1px 1px 0 #000;
+  }
+
+  .match-item {
+    font-family: 'Press Start 2P', monospace;
+    font-size: clamp(6px, 1vw, 8px);
+    padding: 10px;
+    border: 3px solid #555;
+    background: #2a2a2a;
+    color: #ddd;
+    cursor: pointer;
+    text-align: center;
+    line-height: 1.6;
+    transition: all 0.15s;
+    text-shadow: 1px 1px 0 #000;
+  }
+
+  .match-item:hover:not(.matched) {
+    border-color: var(--diamond-blue);
+  }
+
+  .match-item.selected {
+    border-color: var(--gold-yellow);
+    background: #3a3520;
+  }
+
+  .match-item.matched {
+    border-color: var(--xp-green);
+    background: #1a3a10;
+    color: var(--xp-green);
+    cursor: default;
+  }
+
+  .match-item.wrong-match {
+    border-color: var(--redstone-red);
+    background: #3a1010;
+    animation: shake 0.3s;
+  }
+
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-4px); }
+    75% { transform: translateX(4px); }
+  }
+
+  /* Achievement popup */
+  .achievement {
+    position: fixed;
+    top: -100px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: linear-gradient(180deg, #3a3a3a 0%, #222 100%);
+    border: 4px solid var(--gold-yellow);
+    padding: 14px 24px;
+    z-index: 1000;
+    transition: top 0.5s ease;
+    text-align: center;
+    box-shadow: 0 4px 20px rgba(255,215,0,0.3);
+  }
+
+  .achievement.show { top: 20px; }
+
+  .achievement .ach-title {
+    font-size: 8px;
+    color: var(--gold-yellow);
+    margin-bottom: 6px;
+  }
+
+  .achievement .ach-text {
+    font-size: 10px;
+    color: #fff;
+  }
+
+  /* Section icons */
+  .section-icon {
+    font-size: 20px;
+    margin-right: 8px;
+    vertical-align: middle;
+  }
+
+  /* Responsive */
+  @media (max-width: 600px) {
+    .nav { gap: 3px; padding: 8px 4px; }
+    .nav button { padding: 8px 8px; }
+    .mc-panel { padding: 10px; }
+    .flashcard { min-height: 220px; }
+    .match-grid { grid-template-columns: 1fr; }
+  }
+
+  /* Battery visual */
+  .battery-visual {
+    display: flex;
+    align-items: flex-end;
+    gap: 20px;
+    flex-wrap: wrap;
+    margin: 8px 0;
+  }
+
+  .battery-icon {
+    text-align: center;
+  }
+
+  .battery-icon canvas {
+    display: block;
+    margin: 0 auto 4px;
+  }
+
+  .battery-icon .batt-label {
+    font-size: 7px;
+    color: #aaa;
+    margin-top: 4px;
+  }
+
+  /* Circuit diagrams */
+  .circuit-diagram {
+    background: #1a1a1a;
+    border: 3px solid #444;
+    padding: 16px;
+    margin: 12px 0;
+    text-align: center;
+    font-size: 9px;
+    color: var(--diamond-blue);
+    line-height: 1.4;
+    overflow-x: auto;
+    white-space: pre;
+  }
+
+  /* ===== EXPLORE / INTERACTIVE VISUALIZATIONS ===== */
+  .viz-canvas-wrap {
+    background: #1a1a1a;
+    border: 3px solid #444;
+    margin: 12px 0;
+    position: relative;
+    overflow: hidden;
+  }
+  .viz-canvas-wrap canvas {
+    display: block;
+    width: 100%;
+    cursor: pointer;
+  }
+  .viz-controls {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin: 10px 0;
+    align-items: center;
+  }
+  .viz-controls label {
+    font-size: 8px;
+    color: #aaa;
+  }
+  .viz-controls select, .viz-controls input[type=range] {
+    font-family: 'Press Start 2P', monospace;
+    font-size: 8px;
+    background: #333;
+    color: #ddd;
+    border: 2px solid #555;
+    padding: 4px 6px;
+  }
+  .viz-controls input[type=range] {
+    width: 120px;
+    accent-color: var(--xp-green);
+  }
+  .viz-info-box {
+    background: #222;
+    border: 2px solid #444;
+    padding: 10px;
+    margin: 8px 0;
+    font-size: clamp(7px, 1.1vw, 9px);
+    color: #ccc;
+    line-height: 1.8;
+  }
+  .viz-info-box strong { color: var(--gold-yellow); }
+  .viz-info-box .val { color: var(--xp-green); }
+
+  /* Resistor decoder */
+  .resistor-band-picker {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin: 12px 0;
+    align-items: flex-start;
+  }
+  .band-picker-col {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+  }
+  .band-picker-col label {
+    font-size: 7px;
+    color: var(--gold-yellow);
+    text-shadow: 1px 1px 0 #000;
+  }
+  .band-color-btn {
+    width: 28px;
+    height: 28px;
+    border: 3px solid #333;
+    cursor: pointer;
+    transition: border-color 0.15s, transform 0.1s;
+    image-rendering: pixelated;
+  }
+  .band-color-btn:hover { transform: scale(1.15); }
+  .band-color-btn.selected { border-color: #fff; box-shadow: 0 0 8px rgba(255,255,255,0.4); }
+  .color-btn-row { display: flex; gap: 3px; flex-wrap: wrap; max-width: 140px; justify-content: center; }
+
+  /* Buoyancy sim */
+  .buoyancy-slider-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin: 8px 0;
+  }
+  .buoyancy-slider-group label {
+    font-size: 8px;
+    color: #aaa;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .buoyancy-slider-group label span.val {
+    color: var(--xp-green);
+    min-width: 40px;
+  }
+
+  /* Circuit sim */
+  .circuit-sim-row {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin: 8px 0;
+  }
+  .circuit-toggle {
+    font-family: 'Press Start 2P', monospace;
+    font-size: 8px;
+    padding: 8px 12px;
+    border: 3px solid #555;
+    background: #2a2a2a;
+    color: #ddd;
+    cursor: pointer;
+    transition: all 0.15s;
+    text-shadow: 1px 1px 0 #000;
+  }
+  .circuit-toggle.on {
+    border-color: var(--xp-green);
+    background: #1a3a10;
+    color: var(--xp-green);
+  }
+  .circuit-toggle.broken {
+    border-color: var(--redstone-red);
+    background: #3a1010;
+    color: var(--redstone-red);
+  }
+</style>
+</head>
+<body>
+
+<div class="achievement" id="achievement">
+  <div class="ach-title">ACHIEVEMENT UNLOCKED!</div>
+  <div class="ach-text" id="achievementText"></div>
+</div>
+
+<div class="header">
+  <h1>ELECTRICITY STUDY GUIDE</h1>
+  <div class="subtitle">6th Grade Science - Minecraft Edition</div>
+  <div class="xp-bar-container">
+    <div class="xp-bar-fill" id="xpBar" style="width: 0%"></div>
+    <div class="xp-bar-text" id="xpText">XP: 0 / 100</div>
+  </div>
+</div>
+
+<nav class="nav">
+  <button class="active" onclick="showSection('study')">STUDY</button>
+  <button onclick="showSection('flashcards')">FLASHCARDS</button>
+  <button onclick="showSection('quiz')">QUIZ</button>
+  <button onclick="showSection('match')">MATCH</button>
+  <button onclick="showSection('explore')">EXPLORE</button>
+</nav>
+
+<div class="main">
+
+  <!-- STUDY SECTION -->
+  <div class="section active" id="section-study">
+
+    <div class="mc-panel">
+      <h2>Section A: Core Electricity Terms</h2>
+
+      <div class="term-card">
+        <div class="term-name"><span class="icon">&#9889;</span> Electric Current (I)</div>
+        <div class="term-def">The continuous flow of electric charge (electrons) through a conductor. Measured in <strong style="color:var(--gold-yellow)">Amperes (Amps)</strong>.</div>
+      </div>
+
+      <div class="term-card">
+        <div class="term-name"><span class="icon">&#128260;</span> Series Circuit</div>
+        <div class="term-def">Components connected in a single loop. Only <strong style="color:var(--gold-yellow)">one path</strong> for current. If the path breaks anywhere, the entire circuit stops.</div>
+        <div class="circuit-diagram">
+  [+Battery-]---[Resistor]---[LED]---[Switch]---back to battery
+        One single loop - break any part and everything stops!
+        </div>
+      </div>
+
+      <div class="term-card">
+        <div class="term-name"><span class="icon">&#128256;</span> Parallel Circuit</div>
+        <div class="term-def">A circuit with <strong style="color:var(--gold-yellow)">more than one path</strong> for current. If one branch disconnects, other branches still work.</div>
+        <div class="circuit-diagram">
+                 +---[LED 1]---+
+                 |             |
+  [+Battery-]---+---[LED 2]---+---back to battery
+                 |             |
+                 +---[LED 3]---+
+       Multiple paths - one LED out, others still work!
+        </div>
+      </div>
+
+      <div class="term-card">
+        <div class="term-name"><span class="icon">&#128161;</span> LED (Light Emitting Diode)</div>
+        <div class="term-def">A semiconductor that emits light when current flows through it. It is <strong style="color:var(--gold-yellow)">polarized</strong> - current only flows one direction (anode to cathode).</div>
+      </div>
+
+      <div class="term-card">
+        <div class="term-name"><span style="color:#ff4444" class="icon">&#9472;</span> Positive Wire (Red)</div>
+        <div class="term-def">Color-coded <strong style="color:#ff4444">RED</strong> in DC circuits. Connects to the <strong style="color:var(--gold-yellow)">positive terminal</strong> of the power source.</div>
+      </div>
+
+      <div class="term-card">
+        <div class="term-name"><span style="color:#888" class="icon">&#9472;</span> Negative Wire (Black)</div>
+        <div class="term-def">Color-coded <strong style="color:#888">BLACK</strong> in DC circuits. Connects to the <strong style="color:var(--gold-yellow)">negative terminal</strong> (ground).</div>
+      </div>
+
+      <div class="term-card">
+        <div class="term-name"><span class="icon">&#128293;</span> Solder</div>
+        <div class="term-def">A metal alloy (lead and tin) with a <strong style="color:var(--gold-yellow)">low melting point</strong>, used to create permanent conductive bonds between components.</div>
+      </div>
+
+      <div class="term-card">
+        <div class="term-name"><span class="icon">&#128296;</span> Tinning the Wire</div>
+        <div class="term-def">Coating wire ends with solder to prevent fraying, protect against oxidation, and ensure better heat transfer during assembly.</div>
+      </div>
+
+      <div class="term-card">
+        <div class="term-name"><span class="icon">&#127754;</span> ROV (Remotely Operated Vehicle)</div>
+        <div class="term-def">A tethered underwater robot used to perform tasks in hazardous or deep-water environments where divers cannot go.</div>
+      </div>
+    </div>
+
+    <div class="mc-panel">
+      <h2>Section B: Measurement &amp; Components</h2>
+
+      <h3>Tools and Safety</h3>
+
+      <div class="term-card">
+        <div class="term-name"><span class="icon">&#128207;</span> Multi-meter</div>
+        <div class="term-def">A versatile instrument that measures <strong style="color:var(--gold-yellow)">voltage (Volts)</strong>, <strong style="color:var(--diamond-blue)">current (Amps)</strong>, and <strong style="color:var(--ender-purple)">resistance (Ohms)</strong>.</div>
+      </div>
+
+      <div class="term-card">
+        <div class="term-name"><span class="icon">&#9649;</span> Resistor (R)</div>
+        <div class="term-def">A component that resists current flow. Protects sensitive components (like LEDs) by <strong style="color:var(--gold-yellow)">limiting current</strong>.</div>
+      </div>
+
+      <div class="term-card">
+        <div class="term-name"><span class="icon">&#128165;</span> Fuse</div>
+        <div class="term-def">A safety device for overcurrent protection. Contains a metal wire that <strong style="color:var(--gold-yellow)">melts when too much current flows</strong>, breaking the circuit to prevent fire.</div>
+      </div>
+
+      <div class="term-card">
+        <div class="term-name"><span class="icon">&#9888;</span> Short Circuit</div>
+        <div class="term-def">An unintended low-resistance path that bypasses the load. Causes a <strong style="color:var(--redstone-red)">massive spike in current</strong> leading to intense heat, fires, or battery failure.</div>
+      </div>
+
+      <h3>Battery Voltages</h3>
+      <div class="battery-visual">
+        <div class="battery-icon">
+          <canvas id="battDCell" width="50" height="80"></canvas>
+          <div class="batt-label">D Cell: 1.5V</div>
+        </div>
+        <div class="battery-icon">
+          <canvas id="battButton" width="50" height="80"></canvas>
+          <div class="batt-label">Button: 3V</div>
+        </div>
+        <div class="battery-icon">
+          <canvas id="batt9V" width="50" height="80"></canvas>
+          <div class="batt-label">9V: 9V</div>
+        </div>
+        <div class="battery-icon">
+          <canvas id="battCar" width="80" height="80"></canvas>
+          <div class="batt-label">Car: 12.6V</div>
+        </div>
+      </div>
+
+      <h3>Units of Measurement</h3>
+      <div class="term-card">
+        <div class="term-name"><span class="icon">&#9889;</span> Amps (A)</div>
+        <div class="term-def">Unit of <strong style="color:var(--gold-yellow)">current</strong>. Measures how fast charge flows (1 Amp = 1 Coulomb per second).</div>
+      </div>
+      <div class="term-card">
+        <div class="term-name"><span class="icon">&#128267;</span> Volts (V)</div>
+        <div class="term-def">Unit of <strong style="color:var(--gold-yellow)">electromotive force</strong>. The electrical "pressure" that pushes current through a circuit.</div>
+      </div>
+
+      <h3>Resistor Color Code</h3>
+      <table class="mc-table">
+        <thead>
+          <tr><th>Band Colors</th><th>Resistance</th><th>Measured</th><th>How to Calculate</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><span class="color-band" style="background:#FFD700"></span><span class="color-band band-purple" style="background:#9B59B6"></span><span class="color-band band-black"></span></td>
+            <td>47&#8486;</td>
+            <td>46.6&#8486;</td>
+            <td>4 (Yellow) 7 (Purple) x1 (Black)</td>
+          </tr>
+          <tr>
+            <td><span class="color-band band-red"></span><span class="color-band band-red"></span><span class="color-band band-orange"></span></td>
+            <td>22k&#8486;</td>
+            <td>22k&#8486;</td>
+            <td>2 (Red) 2 (Red) x1000 (Orange)</td>
+          </tr>
+          <tr>
+            <td><span class="color-band band-brown"></span><span class="color-band band-black"></span><span class="color-band band-red"></span></td>
+            <td>1k&#8486;</td>
+            <td>977&#8486;</td>
+            <td>1 (Brown) 0 (Black) x100 (Red)</td>
+          </tr>
+          <tr>
+            <td><span class="color-band band-red"></span><span class="color-band band-purple" style="background:#9B59B6"></span><span class="color-band band-red"></span></td>
+            <td>2.7k&#8486;</td>
+            <td>--</td>
+            <td>2 (Red) 7 (Purple) x100 (Red)</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="mc-panel">
+      <h2>Section C: Physics &amp; Buoyancy</h2>
+
+      <div class="term-card">
+        <div class="term-name"><span class="icon">&#128259;</span> DPDT Switch</div>
+        <div class="term-def"><strong style="color:var(--gold-yellow)">Double Pole Double Throw</strong>. Controls two circuits and has two "on" positions. Often used to reverse motor direction on an ROV.</div>
+      </div>
+
+      <div class="term-card">
+        <div class="term-name"><span class="icon">&#9645;</span> Circuit Board (PCB)</div>
+        <div class="term-def">An insulating board with conductive copper tracks, used to support and connect electronic components.</div>
+      </div>
+
+      <div class="term-card">
+        <div class="term-name"><span class="icon">&#128295;</span> Heat Shrink</div>
+        <div class="term-def">A shrinkable plastic tube used to insulate wires, providing protection for wire connections.</div>
+      </div>
+
+      <h3>Buoyancy</h3>
+
+      <div class="term-card">
+        <div class="term-name"><span class="icon">&#127754;</span> Buoyancy</div>
+        <div class="term-def">The <strong style="color:var(--gold-yellow)">upward force</strong> exerted by a fluid that opposes the weight of an immersed object.</div>
+      </div>
+
+      <div class="term-card">
+        <div class="term-name"><span class="icon">&#11014;</span> Positive Buoyancy</div>
+        <div class="term-def">Upward buoyant force is <strong style="color:var(--xp-green)">greater</strong> than weight. The object <strong style="color:var(--xp-green)">floats</strong>.</div>
+      </div>
+
+      <div class="term-card">
+        <div class="term-name"><span class="icon">&#11015;</span> Negative Buoyancy</div>
+        <div class="term-def">Weight is <strong style="color:var(--redstone-red)">greater</strong> than buoyant force. The object <strong style="color:var(--redstone-red)">sinks</strong>.</div>
+      </div>
+
+      <div class="term-card">
+        <div class="term-name"><span class="icon">&#11020;</span> Neutral Buoyancy</div>
+        <div class="term-def">Weight <strong style="color:var(--diamond-blue)">equals</strong> buoyant force. The object <strong style="color:var(--diamond-blue)">hovers</strong> at a constant depth.</div>
+      </div>
+
+      <div class="term-card">
+        <div class="term-name"><span class="icon">&#9878;</span> Center of Gravity</div>
+        <div class="term-def">The single point where the entire weight of an object is concentrated. For stable ROVs, Center of Buoyancy should be <strong style="color:var(--gold-yellow)">above</strong> Center of Gravity.</div>
+      </div>
+
+      <div class="term-card">
+        <div class="term-name"><span class="icon">&#9875;</span> Ballast</div>
+        <div class="term-def">Weight added to an ROV to alter its buoyancy and stability.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FLASHCARDS SECTION -->
+  <div class="section" id="section-flashcards">
+    <div class="mc-panel">
+      <h2>Flashcards</h2>
+      <div style="font-size:8px; color:#aaa; margin-bottom:12px; line-height:1.6;">Click the card to flip it. Use the buttons to navigate. Try to answer before flipping!</div>
+
+      <div class="flashcard-area">
+        <div class="flashcard" id="flashcard" onclick="flipCard()">
+          <div class="flashcard-face flashcard-front">
+            <div class="card-label">TERM</div>
+            <div class="card-term" id="cardTerm"></div>
+            <div class="tap-hint">[ Click to reveal answer ]</div>
+          </div>
+          <div class="flashcard-face flashcard-back">
+            <div class="card-label">DEFINITION</div>
+            <div class="card-def" id="cardDef"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard-progress" id="cardProgress"></div>
+
+      <div class="flashcard-controls">
+        <button class="mc-btn btn-red" onclick="prevCard()">PREV</button>
+        <button class="mc-btn btn-blue" onclick="shuffleCards()">SHUFFLE</button>
+        <button class="mc-btn btn-green" onclick="markKnown()">I KNOW IT</button>
+        <button class="mc-btn btn-purple" onclick="nextCard()">NEXT</button>
+      </div>
+
+      <div id="knownCount" style="text-align:center; font-size:8px; color:var(--xp-green); margin-top:10px;"></div>
+    </div>
+  </div>
+
+  <!-- QUIZ SECTION -->
+  <div class="section" id="section-quiz">
+    <div class="mc-panel">
+      <h2>Quiz Mode</h2>
+
+      <div class="quiz-score-bar">
+        <span class="hearts" id="quizHearts"></span>
+        <span class="score-text" id="quizScore"></span>
+      </div>
+
+      <div id="quizArea">
+        <div class="quiz-question" id="quizQuestion"></div>
+        <div class="quiz-options" id="quizOptions"></div>
+        <div class="quiz-feedback" id="quizFeedback"></div>
+        <div style="margin-top:14px; text-align:center;">
+          <button class="mc-btn btn-purple" id="quizNextBtn" onclick="nextQuizQuestion()" style="display:none;">NEXT QUESTION</button>
+        </div>
+      </div>
+
+      <div id="quizEnd" style="display:none; text-align:center; padding:20px;">
+        <div style="font-size:14px; color:var(--gold-yellow); margin-bottom:12px;">QUIZ COMPLETE!</div>
+        <div id="quizFinalScore" style="font-size:11px; color:#fff; margin-bottom:16px;"></div>
+        <button class="mc-btn btn-green" onclick="startQuiz()">PLAY AGAIN</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- EXPLORE SECTION -->
+  <div class="section" id="section-explore">
+
+    <!-- 1) Interactive Circuit Simulator -->
+    <div class="mc-panel">
+      <h2>Interactive Circuit Lab</h2>
+      <div style="font-size:8px; color:#aaa; margin-bottom:8px; line-height:1.6;">Click the switch to toggle it. Watch how current flows differently in series vs parallel circuits!</div>
+
+      <div class="viz-controls">
+        <label>Circuit Type:</label>
+        <select id="circuitType" onchange="drawCircuit()">
+          <option value="series">Series</option>
+          <option value="parallel">Parallel</option>
+        </select>
+        <label style="margin-left:12px;">Battery:</label>
+        <select id="circuitBattery" onchange="drawCircuit()">
+          <option value="1.5">D Cell (1.5V)</option>
+          <option value="3">Button (3V)</option>
+          <option value="9" selected>9V Battery</option>
+          <option value="12.6">Car (12.6V)</option>
+        </select>
+      </div>
+
+      <div class="circuit-sim-row">
+        <button class="circuit-toggle on" id="switchBtn1" onclick="toggleSwitch(1)">SWITCH 1: ON</button>
+        <button class="circuit-toggle on" id="switchBtn2" onclick="toggleSwitch(2)" style="display:none;">SWITCH 2: ON</button>
+        <button class="circuit-toggle on" id="switchBtn3" onclick="toggleSwitch(3)" style="display:none;">SWITCH 3: ON</button>
+      </div>
+
+      <div class="viz-canvas-wrap">
+        <canvas id="circuitCanvas" width="860" height="400"></canvas>
+      </div>
+
+      <div class="viz-info-box" id="circuitInfo">
+        Click a switch or change settings to see how circuits work!
+      </div>
+    </div>
+
+    <!-- 2) Buoyancy Simulator -->
+    <div class="mc-panel">
+      <h2>Buoyancy Simulator</h2>
+      <div style="font-size:8px; color:#aaa; margin-bottom:8px; line-height:1.6;">Adjust the object weight and buoyant force to see what happens. Watch the ROV float, sink, or hover!</div>
+
+      <div class="buoyancy-slider-group">
+        <label>Object Weight: <input type="range" id="weightSlider" min="1" max="100" value="50" oninput="updateBuoyancy()"> <span class="val" id="weightVal">50 N</span></label>
+        <label>Buoyant Force: <input type="range" id="buoyancySlider" min="1" max="100" value="50" oninput="updateBuoyancy()"> <span class="val" id="buoyancyVal">50 N</span></label>
+        <label>Ballast Added: <input type="range" id="ballastSlider" min="0" max="40" value="0" oninput="updateBuoyancy()"> <span class="val" id="ballastVal">0 N</span></label>
+      </div>
+
+      <div class="viz-canvas-wrap">
+        <canvas id="buoyancyCanvas" width="860" height="380"></canvas>
+      </div>
+
+      <div class="viz-info-box" id="buoyancyInfo">
+        Adjust the sliders to explore buoyancy!
+      </div>
+    </div>
+
+    <!-- 3) Resistor Color Code Decoder -->
+    <div class="mc-panel">
+      <h2>Resistor Color Code Decoder</h2>
+      <div style="font-size:8px; color:#aaa; margin-bottom:8px; line-height:1.6;">Pick colors for each band to build a resistor and see its value. The decoder shows the calculation!</div>
+
+      <div class="resistor-band-picker">
+        <div class="band-picker-col">
+          <label>Band 1</label>
+          <div class="color-btn-row" id="band1Picker"></div>
+        </div>
+        <div class="band-picker-col">
+          <label>Band 2</label>
+          <div class="color-btn-row" id="band2Picker"></div>
+        </div>
+        <div class="band-picker-col">
+          <label>Multiplier</label>
+          <div class="color-btn-row" id="band3Picker"></div>
+        </div>
+      </div>
+
+      <div class="viz-canvas-wrap">
+        <canvas id="resistorCanvas" width="860" height="200"></canvas>
+      </div>
+
+      <div class="viz-info-box" id="resistorInfo">
+        Pick band colors above to decode a resistor value!
+      </div>
+    </div>
+
+    <!-- 4) Voltage Comparison -->
+    <div class="mc-panel">
+      <h2>Battery Voltage Comparison</h2>
+      <div style="font-size:8px; color:#aaa; margin-bottom:8px; line-height:1.6;">Click on a battery to see its details. The bars show relative voltage levels.</div>
+
+      <div class="viz-canvas-wrap">
+        <canvas id="voltageCanvas" width="860" height="280"></canvas>
+      </div>
+
+      <div class="viz-info-box" id="voltageInfo">
+        Click on a battery above to learn more!
+      </div>
+    </div>
+  </div>
+
+  <!-- MATCH SECTION -->
+  <div class="section" id="section-match">
+    <div class="mc-panel">
+      <h2>Match Game</h2>
+      <div style="font-size:8px; color:#aaa; margin-bottom:8px; line-height:1.6;">Match each term with its definition. Click a term, then click the matching definition.</div>
+
+      <div class="quiz-score-bar">
+        <span class="score-text" id="matchScore"></span>
+      </div>
+
+      <div class="match-grid">
+        <div class="match-col-header">TERMS</div>
+        <div class="match-col-header">DEFINITIONS</div>
+        <div id="matchTerms"></div>
+        <div id="matchDefs"></div>
+      </div>
+
+      <div style="text-align:center; margin-top:12px;">
+        <button class="mc-btn btn-gold" onclick="startMatch()">NEW ROUND</button>
+      </div>
+
+      <div id="matchComplete" style="display:none; text-align:center; padding:16px;">
+        <div style="font-size:12px; color:var(--gold-yellow);">ALL MATCHED!</div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+// ============ DATA ============
+const allTerms = [
+  { term: "Electric Current (I)", def: "The continuous flow of electric charge (electrons) through a conductor, measured in Amperes (Amps).", section: "A" },
+  { term: "Series Circuit", def: "A circuit where components are connected in a single loop with only one path for current. If the path breaks, the entire circuit stops.", section: "A" },
+  { term: "Parallel Circuit", def: "A circuit with more than one path for current. If one branch disconnects, other branches still work.", section: "A" },
+  { term: "LED", def: "Light Emitting Diode - a semiconductor that emits light when current flows through it. It is polarized (current flows one direction only, anode to cathode).", section: "A" },
+  { term: "Positive Wire", def: "Color-coded RED in DC circuits. Connects to the positive terminal of the power source.", section: "A" },
+  { term: "Negative Wire", def: "Color-coded BLACK in DC circuits. Connects to the negative terminal (ground) of the power source.", section: "A" },
+  { term: "Solder", def: "A metal alloy of lead and tin with a low melting point, used to create permanent conductive bonds between components.", section: "A" },
+  { term: "Tinning the Wire", def: "Coating wire ends with solder to prevent fraying, protect against oxidation, and ensure better heat transfer.", section: "A" },
+  { term: "ROV", def: "Remotely Operated Vehicle - a tethered underwater robot used in hazardous or deep-water environments.", section: "A" },
+  { term: "Multi-meter", def: "An instrument that measures voltage (Volts), current (Amps), and resistance (Ohms).", section: "B" },
+  { term: "Resistor", def: "A component that resists current flow, used to protect sensitive components like LEDs by limiting current.", section: "B" },
+  { term: "Fuse", def: "A safety device with a metal wire that melts when too much current flows, breaking the circuit to prevent fire.", section: "B" },
+  { term: "Short Circuit", def: "An unintended low-resistance path that bypasses the load, causing a massive spike in current that can lead to fire.", section: "B" },
+  { term: "Amps (A)", def: "The unit of current. Measures the rate of charge flow (1 Amp = 1 Coulomb per second).", section: "B" },
+  { term: "Volts (V)", def: "The unit of electromotive force. The electrical 'pressure' that pushes current through a circuit.", section: "B" },
+  { term: "D Battery", def: "A standard alkaline battery with a voltage of 1.5V.", section: "B" },
+  { term: "9V Battery", def: "A battery with a nominal voltage of 9 Volts.", section: "B" },
+  { term: "Car Battery", def: "A lead-acid battery with a voltage of 12.6V.", section: "B" },
+  { term: "DPDT Switch", def: "Double Pole Double Throw - controls two circuits with two 'on' positions. Often used to reverse motor direction on an ROV.", section: "C" },
+  { term: "Circuit Board (PCB)", def: "An insulating board with conductive copper tracks used to support and connect electronic components.", section: "C" },
+  { term: "Heat Shrink", def: "A shrinkable plastic tube used to insulate wires and protect connections.", section: "C" },
+  { term: "Buoyancy", def: "The upward force exerted by a fluid that opposes the weight of an immersed object.", section: "C" },
+  { term: "Positive Buoyancy", def: "When the upward buoyant force is greater than the object's weight, causing it to float.", section: "C" },
+  { term: "Negative Buoyancy", def: "When the object's weight is greater than the buoyant force, causing it to sink.", section: "C" },
+  { term: "Neutral Buoyancy", def: "When the object's weight equals the buoyant force, allowing it to hover at a constant depth.", section: "C" },
+  { term: "Center of Gravity", def: "The single point where the entire weight of an object is concentrated. For stable ROVs, the Center of Buoyancy should be above this point.", section: "C" },
+  { term: "Ballast", def: "Weight added to an ROV to alter its buoyancy and stability.", section: "C" },
+  { term: "Button Battery", def: "A typical lithium coin cell battery with a voltage of 3V.", section: "B" }
+];
+
+// ============ XP SYSTEM ============
+let totalXP = 0;
+const maxXP = 100;
+
+function addXP(amount) {
+  totalXP = Math.min(totalXP + amount, maxXP);
+  document.getElementById('xpBar').style.width = (totalXP / maxXP * 100) + '%';
+  document.getElementById('xpText').textContent = `XP: ${totalXP} / ${maxXP}`;
+
+  if (totalXP >= 25 && !achievements.has('quarter')) {
+    achievements.add('quarter');
+    showAchievement('Apprentice Miner - 25 XP!');
+  }
+  if (totalXP >= 50 && !achievements.has('half')) {
+    achievements.add('half');
+    showAchievement('Redstone Engineer - 50 XP!');
+  }
+  if (totalXP >= 75 && !achievements.has('three')) {
+    achievements.add('three');
+    showAchievement('Diamond Scholar - 75 XP!');
+  }
+  if (totalXP >= 100 && !achievements.has('full')) {
+    achievements.add('full');
+    showAchievement('Electricity Master - MAX XP!');
+  }
+}
+
+const achievements = new Set();
+
+function showAchievement(text) {
+  const el = document.getElementById('achievement');
+  document.getElementById('achievementText').textContent = text;
+  el.classList.add('show');
+  setTimeout(() => el.classList.remove('show'), 3000);
+}
+
+// ============ NAV ============
+function showSection(id) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav button').forEach(b => b.classList.remove('active'));
+  document.getElementById('section-' + id).classList.add('active');
+  event.target.classList.add('active');
+
+  if (id === 'flashcards') initFlashcards();
+  if (id === 'quiz') startQuiz();
+  if (id === 'match') startMatch();
+}
+
+// ============ FLASHCARDS ============
+let cardDeck = [];
+let cardIndex = 0;
+let knownCards = new Set();
+
+function initFlashcards() {
+  cardDeck = [...allTerms];
+  cardIndex = 0;
+  knownCards.clear();
+  showCard();
+}
+
+function showCard() {
+  if (cardDeck.length === 0) return;
+  const card = cardDeck[cardIndex];
+  document.getElementById('cardTerm').textContent = card.term;
+  document.getElementById('cardDef').textContent = card.def;
+  document.getElementById('flashcard').classList.remove('flipped');
+  document.getElementById('cardProgress').textContent = `Card ${cardIndex + 1} of ${cardDeck.length}`;
+  document.getElementById('knownCount').textContent = `Cards mastered: ${knownCards.size} / ${allTerms.length}`;
+}
+
+function flipCard() {
+  document.getElementById('flashcard').classList.toggle('flipped');
+}
+
+function nextCard() {
+  if (cardDeck.length === 0) return;
+  cardIndex = (cardIndex + 1) % cardDeck.length;
+  showCard();
+}
+
+function prevCard() {
+  if (cardDeck.length === 0) return;
+  cardIndex = (cardIndex - 1 + cardDeck.length) % cardDeck.length;
+  showCard();
+}
+
+function shuffleCards() {
+  for (let i = cardDeck.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [cardDeck[i], cardDeck[j]] = [cardDeck[j], cardDeck[i]];
+  }
+  cardIndex = 0;
+  showCard();
+  addXP(2);
+}
+
+function markKnown() {
+  if (cardDeck.length === 0) return;
+  const card = cardDeck[cardIndex];
+  knownCards.add(card.term);
+  cardDeck.splice(cardIndex, 1);
+  addXP(3);
+  if (cardDeck.length === 0) {
+    document.getElementById('cardTerm').textContent = "ALL CARDS MASTERED!";
+    document.getElementById('cardDef').textContent = "";
+    document.getElementById('cardProgress').textContent = "";
+    showAchievement('All flashcards mastered!');
+    return;
+  }
+  if (cardIndex >= cardDeck.length) cardIndex = 0;
+  showCard();
+}
+
+// ============ QUIZ ============
+let quizQuestions = [];
+let quizIndex = 0;
+let quizCorrect = 0;
+let quizLives = 3;
+
+function generateQuizQuestions() {
+  const questions = [];
+  const shuffled = [...allTerms].sort(() => Math.random() - 0.5);
+  const selected = shuffled.slice(0, 10);
+
+  selected.forEach(item => {
+    const type = Math.random() < 0.5 ? 'def2term' : 'term2def';
+    const wrongPool = allTerms.filter(t => t.term !== item.term).sort(() => Math.random() - 0.5).slice(0, 3);
+
+    if (type === 'def2term') {
+      const options = [
+        { text: item.term, correct: true },
+        ...wrongPool.map(w => ({ text: w.term, correct: false }))
+      ].sort(() => Math.random() - 0.5);
+
+      questions.push({
+        question: `What term matches this definition?\n\n"${item.def}"`,
+        options,
+        correctAnswer: item.term
+      });
+    } else {
+      const options = [
+        { text: item.def, correct: true },
+        ...wrongPool.map(w => ({ text: w.def, correct: false }))
+      ].sort(() => Math.random() - 0.5);
+
+      questions.push({
+        question: `What is the definition of "${item.term}"?`,
+        options,
+        correctAnswer: item.def
+      });
+    }
+  });
+
+  return questions;
+}
+
+function startQuiz() {
+  quizQuestions = generateQuizQuestions();
+  quizIndex = 0;
+  quizCorrect = 0;
+  quizLives = 3;
+  document.getElementById('quizEnd').style.display = 'none';
+  document.getElementById('quizArea').style.display = 'block';
+  updateQuizUI();
+  showQuizQuestion();
+}
+
+function updateQuizUI() {
+  document.getElementById('quizHearts').textContent = '\u2764\uFE0F'.repeat(quizLives) + '\uD83D\uDDA4'.repeat(3 - quizLives);
+  document.getElementById('quizScore').textContent = `Score: ${quizCorrect}/${quizQuestions.length} | Q${quizIndex + 1}/${quizQuestions.length}`;
+}
+
+function showQuizQuestion() {
+  if (quizIndex >= quizQuestions.length || quizLives <= 0) {
+    endQuiz();
+    return;
+  }
+
+  const q = quizQuestions[quizIndex];
+  document.getElementById('quizQuestion').textContent = q.question;
+  document.getElementById('quizFeedback').className = 'quiz-feedback';
+  document.getElementById('quizFeedback').textContent = '';
+  document.getElementById('quizNextBtn').style.display = 'none';
+
+  const optionsEl = document.getElementById('quizOptions');
+  optionsEl.innerHTML = '';
+
+  q.options.forEach((opt, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'quiz-option';
+    btn.textContent = `${String.fromCharCode(65 + i)}. ${opt.text}`;
+    btn.onclick = () => selectAnswer(btn, opt.correct, q);
+    optionsEl.appendChild(btn);
+  });
+
+  updateQuizUI();
+}
+
+function selectAnswer(btn, isCorrect, question) {
+  const options = document.querySelectorAll('.quiz-option');
+  options.forEach(o => {
+    o.classList.add('disabled');
+    o.onclick = null;
+  });
+
+  const feedback = document.getElementById('quizFeedback');
+
+  if (isCorrect) {
+    btn.classList.add('correct');
+    feedback.className = 'quiz-feedback show correct-fb';
+    feedback.textContent = 'Correct! +5 XP';
+    quizCorrect++;
+    addXP(5);
+  } else {
+    btn.classList.add('wrong');
+    options.forEach(o => {
+      if (o.textContent.includes(question.correctAnswer.substring(0, 30))) {
+        o.classList.add('correct');
+      }
+    });
+    feedback.className = 'quiz-feedback show wrong-fb';
+    feedback.textContent = `Wrong! The answer was: ${question.correctAnswer}`;
+    quizLives--;
+  }
+
+  updateQuizUI();
+  document.getElementById('quizNextBtn').style.display = 'inline-block';
+}
+
+function nextQuizQuestion() {
+  quizIndex++;
+  showQuizQuestion();
+}
+
+function endQuiz() {
+  document.getElementById('quizArea').style.display = 'none';
+  document.getElementById('quizEnd').style.display = 'block';
+  const pct = Math.round(quizCorrect / quizQuestions.length * 100);
+  let grade = '';
+  if (pct >= 90) grade = 'DIAMOND RANK!';
+  else if (pct >= 70) grade = 'GOLD RANK!';
+  else if (pct >= 50) grade = 'IRON RANK!';
+  else grade = 'KEEP MINING!';
+
+  document.getElementById('quizFinalScore').innerHTML =
+    `You got <span style="color:var(--xp-green)">${quizCorrect}</span> out of <span style="color:var(--gold-yellow)">${quizQuestions.length}</span> correct (${pct}%)<br><br><span style="font-size:14px;">${grade}</span>`;
+
+  if (pct === 100) {
+    showAchievement('Perfect Quiz - Enchanted!');
+    addXP(10);
+  }
+}
+
+// ============ MATCH GAME ============
+let matchPairs = [];
+let matchSelected = null;
+let matchedCount = 0;
+let matchAttempts = 0;
+
+function startMatch() {
+  const shuffled = [...allTerms].sort(() => Math.random() - 0.5).slice(0, 6);
+  matchPairs = shuffled;
+  matchSelected = null;
+  matchedCount = 0;
+  matchAttempts = 0;
+  document.getElementById('matchComplete').style.display = 'none';
+
+  const termsEl = document.getElementById('matchTerms');
+  const defsEl = document.getElementById('matchDefs');
+  termsEl.innerHTML = '';
+  defsEl.innerHTML = '';
+
+  const shuffledTerms = [...shuffled].sort(() => Math.random() - 0.5);
+  const shuffledDefs = [...shuffled].sort(() => Math.random() - 0.5);
+
+  shuffledTerms.forEach((item, i) => {
+    const div = document.createElement('div');
+    div.className = 'match-item';
+    div.textContent = item.term;
+    div.dataset.term = item.term;
+    div.dataset.type = 'term';
+    div.onclick = () => selectMatchItem(div);
+    termsEl.appendChild(div);
+  });
+
+  shuffledDefs.forEach((item, i) => {
+    const div = document.createElement('div');
+    div.className = 'match-item';
+    div.textContent = item.def.length > 80 ? item.def.substring(0, 77) + '...' : item.def;
+    div.dataset.term = item.term;
+    div.dataset.type = 'def';
+    div.onclick = () => selectMatchItem(div);
+    defsEl.appendChild(div);
+  });
+
+  updateMatchScore();
+}
+
+function selectMatchItem(el) {
+  if (el.classList.contains('matched')) return;
+
+  if (!matchSelected) {
+    matchSelected = el;
+    el.classList.add('selected');
+    return;
+  }
+
+  if (matchSelected === el) {
+    el.classList.remove('selected');
+    matchSelected = null;
+    return;
+  }
+
+  if (matchSelected.dataset.type === el.dataset.type) {
+    matchSelected.classList.remove('selected');
+    matchSelected = el;
+    el.classList.add('selected');
+    return;
+  }
+
+  matchAttempts++;
+  const term1 = matchSelected.dataset.term;
+  const term2 = el.dataset.term;
+
+  if (term1 === term2) {
+    matchSelected.classList.remove('selected');
+    matchSelected.classList.add('matched');
+    el.classList.add('matched');
+    matchedCount++;
+    addXP(4);
+    updateMatchScore();
+
+    if (matchedCount >= matchPairs.length) {
+      document.getElementById('matchComplete').style.display = 'block';
+      showAchievement('All pairs matched!');
+      addXP(5);
+    }
+  } else {
+    matchSelected.classList.add('wrong-match');
+    el.classList.add('wrong-match');
+    const prev = matchSelected;
+    setTimeout(() => {
+      prev.classList.remove('selected', 'wrong-match');
+      el.classList.remove('wrong-match');
+    }, 500);
+  }
+
+  matchSelected = null;
+  updateMatchScore();
+}
+
+function updateMatchScore() {
+  document.getElementById('matchScore').textContent = `Matched: ${matchedCount}/${matchPairs.length} | Attempts: ${matchAttempts}`;
+}
+
+// ============ INTERACTIVE CIRCUIT SIMULATOR ============
+let switches = { 1: true, 2: true, 3: true };
+let circuitAnimFrame = 0;
+let circuitClickAreas = []; // store clickable switch hitboxes
+
+function toggleSwitch(n) {
+  switches[n] = !switches[n];
+  const btn = document.getElementById('switchBtn' + n);
+  btn.textContent = `SWITCH ${n}: ${switches[n] ? 'ON' : 'OFF'}`;
+  btn.className = switches[n] ? 'circuit-toggle on' : 'circuit-toggle broken';
+  drawCircuit();
+  addXP(1);
+}
+
+// Click-on-canvas to toggle switches
+document.getElementById('circuitCanvas').addEventListener('click', function(e) {
+  const rect = this.getBoundingClientRect();
+  const scaleX = this.width / rect.width;
+  const scaleY = this.height / rect.height;
+  const mx = (e.clientX - rect.left) * scaleX;
+  const my = (e.clientY - rect.top) * scaleY;
+  circuitClickAreas.forEach(area => {
+    if (mx >= area.x && mx <= area.x + area.w && my >= area.y && my <= area.y + area.h) {
+      toggleSwitch(area.sw);
+    }
+  });
+});
+
+function drawCircuit() {
+  const canvas = document.getElementById('circuitCanvas');
+  const ctx = canvas.getContext('2d');
+  const W = canvas.width, H = canvas.height;
+  const type = document.getElementById('circuitType').value;
+  const voltage = parseFloat(document.getElementById('circuitBattery').value);
+  circuitClickAreas = [];
+
+  document.getElementById('switchBtn2').style.display = type === 'parallel' ? 'inline-block' : 'none';
+  document.getElementById('switchBtn3').style.display = type === 'parallel' ? 'inline-block' : 'none';
+
+  ctx.clearRect(0, 0, W, H);
+  ctx.fillStyle = '#0d0d14';
+  ctx.fillRect(0, 0, W, H);
+
+  // Subtle grid
+  ctx.strokeStyle = 'rgba(255,255,255,0.025)';
+  ctx.lineWidth = 1;
+  for (let x = 0; x < W; x += 16) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); }
+  for (let y = 0; y < H; y += 16) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
+
+  if (type === 'series') drawSeriesCircuit(ctx, W, H, voltage);
+  else drawParallelCircuit(ctx, W, H, voltage);
+}
+
+// --- Drawing helpers ---
+function wireSegment(ctx, x1, y1, x2, y2, active, isPositive) {
+  ctx.lineCap = 'round';
+  ctx.lineWidth = active ? 5 : 3;
+  ctx.strokeStyle = active ? (isPositive ? '#e83030' : '#5588cc') : '#2a2a2a';
+  ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+}
+
+function currentDots(ctx, x1, y1, x2, y2, time, count) {
+  for (let i = 0; i < count; i++) {
+    const t = ((time / 60 + i / count) % 1);
+    const dx = x1 + (x2 - x1) * t;
+    const dy = y1 + (y2 - y1) * t;
+    ctx.fillStyle = '#ffee33';
+    ctx.shadowColor = '#ffee33';
+    ctx.shadowBlur = 6;
+    ctx.beginPath(); ctx.arc(dx, dy, 3.5, 0, Math.PI * 2); ctx.fill();
+    ctx.shadowBlur = 0;
+  }
+}
+
+function drawBattery(ctx, x, y, voltage, orientation) {
+  // orientation: 'vertical' (default) or 'horizontal'
+  const isVert = orientation !== 'horizontal';
+  // Body
+  ctx.fillStyle = '#444';
+  if (isVert) {
+    ctx.fillRect(x - 22, y - 32, 44, 64);
+    ctx.strokeStyle = '#666'; ctx.lineWidth = 2;
+    ctx.strokeRect(x - 22, y - 32, 44, 64);
+    // + terminal (top, red nub)
+    ctx.fillStyle = '#e83030';
+    ctx.fillRect(x - 8, y - 38, 16, 8);
+    // - terminal (bottom, blue nub)
+    ctx.fillStyle = '#5588cc';
+    ctx.fillRect(x - 6, y + 32, 12, 6);
+    // + / - signs
+    ctx.fillStyle = '#ff6666'; ctx.font = 'bold 14px monospace'; ctx.textAlign = 'center';
+    ctx.fillText('+', x, y - 18);
+    ctx.fillStyle = '#88aadd';
+    ctx.fillText('\u2013', x, y + 26);
+    // Voltage label
+    ctx.fillStyle = '#FFD700'; ctx.font = '10px "Press Start 2P"'; ctx.textAlign = 'center';
+    ctx.fillText(voltage + 'V', x, y + 5);
+  }
+}
+
+function drawLED(ctx, x, y, on, label) {
+  // Outer glow
+  if (on) {
+    const grd = ctx.createRadialGradient(x, y, 6, x, y, 32);
+    grd.addColorStop(0, 'rgba(255,255,60,0.35)');
+    grd.addColorStop(1, 'rgba(255,255,0,0)');
+    ctx.fillStyle = grd;
+    ctx.fillRect(x - 32, y - 32, 64, 64);
+  }
+  // Body
+  ctx.beginPath(); ctx.arc(x, y, 16, 0, Math.PI * 2);
+  ctx.fillStyle = on ? '#ffee33' : '#282828';
+  ctx.fill();
+  ctx.strokeStyle = on ? '#ccaa00' : '#444';
+  ctx.lineWidth = 3; ctx.stroke();
+  // Inner highlight
+  if (on) {
+    ctx.beginPath(); ctx.arc(x - 4, y - 4, 6, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(255,255,255,0.4)'; ctx.fill();
+  }
+  // Legs (short stubs to show connection points)
+  ctx.strokeStyle = on ? '#aaa' : '#333'; ctx.lineWidth = 2;
+  // Label
+  ctx.fillStyle = on ? '#fff' : '#555'; ctx.font = '8px "Press Start 2P"'; ctx.textAlign = 'center';
+  ctx.fillText(label || 'LED', x, y + 32);
+}
+
+// Resistor color band lookup: digit -> color
+const resistorBandColors = [
+  '#111',    // 0 = black
+  '#8B4513', // 1 = brown
+  '#D32F2F', // 2 = red
+  '#FF6600', // 3 = orange
+  '#FFD700', // 4 = yellow
+  '#4CAF50', // 5 = green
+  '#2196F3', // 6 = blue
+  '#9B59B6', // 7 = violet
+  '#888',    // 8 = gray
+  '#fff'     // 9 = white
+];
+const resistorBandNames = ['Black','Brown','Red','Orange','Yellow','Green','Blue','Violet','Gray','White'];
+
+// Calculate appropriate resistor for LED given battery voltage
+// Assumes typical LED: Vf ≈ 2V, target current ≈ 20mA
+function ledResistorValue(batteryV) {
+  const vf = 2;       // LED forward voltage
+  const iTarget = 0.020; // 20mA
+  if (batteryV <= vf) return 0; // voltage too low to drive LED
+  const ideal = (batteryV - vf) / iTarget;
+  // Snap to nearest standard E12 value
+  const e12 = [10,12,15,18,22,27,33,39,47,56,68,82];
+  for (let mult = 1; mult <= 1000; mult *= 10) {
+    for (const v of e12) {
+      const r = v * mult;
+      if (r >= ideal) return r;
+    }
+  }
+  return 10000;
+}
+
+// Get 3 color bands for a resistor value (2 significant digits + multiplier)
+function resistorBands(ohms) {
+  if (ohms < 10) return [0, ohms, 0]; // edge case
+  let digits = ohms;
+  let multiplier = 0;
+  while (digits >= 100) { digits = Math.round(digits / 10); multiplier++; }
+  const d1 = Math.floor(digits / 10);
+  const d2 = digits % 10;
+  return [d1, d2, multiplier];
+}
+
+function drawResistorInline(ctx, x, y, w, voltage) {
+  // Resistor body centered at (x, y), width w along horizontal
+  const hw = w / 2, hh = 12;
+  const ohms = ledResistorValue(voltage || 9);
+  const bands = resistorBands(ohms);
+
+  ctx.fillStyle = '#c4a070';
+  ctx.fillRect(x - hw, y - hh, w, hh * 2);
+  ctx.strokeStyle = '#8a6a3a'; ctx.lineWidth = 2;
+  ctx.strokeRect(x - hw, y - hh, w, hh * 2);
+  // Color bands
+  const bandW = 5;
+  bands.forEach((d, i) => {
+    ctx.fillStyle = resistorBandColors[d];
+    ctx.fillRect(x - hw + 8 + i * 14, y - hh + 3, bandW, hh * 2 - 6);
+    // Black band outline for visibility
+    ctx.strokeStyle = 'rgba(255,255,255,0.15)'; ctx.lineWidth = 0.5;
+    ctx.strokeRect(x - hw + 8 + i * 14, y - hh + 3, bandW, hh * 2 - 6);
+  });
+  // Tolerance band (gold = 5%)
+  ctx.fillStyle = '#DAA520';
+  ctx.fillRect(x + hw - 12, y - hh + 3, bandW, hh * 2 - 6);
+  // Label
+  const label = ohms >= 1000 ? (ohms / 1000) + 'k\u03A9' : ohms + '\u03A9';
+  ctx.fillStyle = '#aaa'; ctx.font = '8px "Press Start 2P"'; ctx.textAlign = 'center';
+  ctx.fillText(label, x, y - hh - 8);
+}
+
+function drawResistorVert(ctx, x, y, h, label, voltage) {
+  // Resistor body centered at (x, y), height h along vertical
+  const hh = h / 2, hw = 12;
+  const ohms = ledResistorValue(voltage || 9);
+  const bands = resistorBands(ohms);
+
+  ctx.fillStyle = '#c4a070';
+  ctx.fillRect(x - hw, y - hh, hw * 2, h);
+  ctx.strokeStyle = '#8a6a3a'; ctx.lineWidth = 2;
+  ctx.strokeRect(x - hw, y - hh, hw * 2, h);
+  // Color bands
+  const bandH = 4;
+  bands.forEach((d, i) => {
+    ctx.fillStyle = resistorBandColors[d];
+    ctx.fillRect(x - hw + 3, y - hh + 5 + i * 8, hw * 2 - 6, bandH);
+    ctx.strokeStyle = 'rgba(255,255,255,0.15)'; ctx.lineWidth = 0.5;
+    ctx.strokeRect(x - hw + 3, y - hh + 5 + i * 8, hw * 2 - 6, bandH);
+  });
+  // Tolerance band (gold)
+  ctx.fillStyle = '#DAA520';
+  ctx.fillRect(x - hw + 3, y + hh - 8, hw * 2 - 6, bandH);
+  // Label with value
+  const valLabel = ohms >= 1000 ? (ohms / 1000) + 'k\u03A9' : ohms + '\u03A9';
+  if (label) {
+    ctx.fillStyle = '#aaa'; ctx.font = '6px "Press Start 2P"'; ctx.textAlign = 'center';
+    ctx.fillText(valLabel, x, y - hh - 6);
+  }
+}
+
+// Switch drawn inline in the wire. Returns hitbox for click detection.
+// Horizontal switch: wire enters from left at (x, y), exits right at (x + w, y)
+function drawSwitchInline(ctx, x, y, w, closed, label, swId) {
+  const hw = w / 2;
+  const cx = x + hw;
+  const pinR = 6;
+
+  // Left pin
+  ctx.fillStyle = '#888'; ctx.beginPath();
+  ctx.arc(x + pinR, y, pinR, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = '#555'; ctx.lineWidth = 2; ctx.stroke();
+
+  // Right pin
+  ctx.fillStyle = '#888'; ctx.beginPath();
+  ctx.arc(x + w - pinR, y, pinR, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = '#555'; ctx.lineWidth = 2; ctx.stroke();
+
+  // Lever arm
+  ctx.lineWidth = 4;
+  ctx.lineCap = 'round';
+  if (closed) {
+    // Closed: straight bar connecting both pins
+    ctx.strokeStyle = '#4CAF50';
+    ctx.beginPath(); ctx.moveTo(x + pinR, y); ctx.lineTo(x + w - pinR, y); ctx.stroke();
+  } else {
+    // Open: bar lifts up from left pin, gap visible
+    ctx.strokeStyle = '#D32F2F';
+    ctx.beginPath();
+    ctx.moveTo(x + pinR, y);
+    ctx.lineTo(x + w - pinR - 4, y - 28);
+    ctx.stroke();
+    // Red gap indicator
+    ctx.fillStyle = 'rgba(211,47,47,0.15)';
+    ctx.fillRect(x + 2, y - 32, w - 4, 36);
+    ctx.strokeStyle = '#D32F2F'; ctx.lineWidth = 1; ctx.setLineDash([4, 4]);
+    ctx.strokeRect(x + 2, y - 32, w - 4, 36);
+    ctx.setLineDash([]);
+    // "OPEN" text
+    ctx.fillStyle = '#D32F2F'; ctx.font = '7px "Press Start 2P"'; ctx.textAlign = 'center';
+    ctx.fillText('OPEN', cx, y - 36);
+  }
+
+  // Label below
+  ctx.fillStyle = closed ? '#4CAF50' : '#D32F2F';
+  ctx.font = '8px "Press Start 2P"'; ctx.textAlign = 'center';
+  ctx.fillText(label || 'Switch', cx, y + 22);
+
+  // "Click me" hint
+  ctx.fillStyle = '#666'; ctx.font = '6px "Press Start 2P"';
+  ctx.fillText('(click)', cx, y + 34);
+
+  // Register hitbox
+  circuitClickAreas.push({ x: x - 5, y: y - 40, w: w + 10, h: 80, sw: swId });
+}
+
+// Vertical switch (for parallel branches) - wire enters from top, exits bottom
+function drawSwitchVert(ctx, x, y, h, closed, label, swId) {
+  const hh = h / 2;
+  const cy = y + hh;
+  const pinR = 6;
+
+  // Top pin
+  ctx.fillStyle = '#888'; ctx.beginPath();
+  ctx.arc(x, y + pinR, pinR, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = '#555'; ctx.lineWidth = 2; ctx.stroke();
+
+  // Bottom pin
+  ctx.fillStyle = '#888'; ctx.beginPath();
+  ctx.arc(x, y + h - pinR, pinR, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = '#555'; ctx.lineWidth = 2; ctx.stroke();
+
+  ctx.lineWidth = 4; ctx.lineCap = 'round';
+  if (closed) {
+    ctx.strokeStyle = '#4CAF50';
+    ctx.beginPath(); ctx.moveTo(x, y + pinR); ctx.lineTo(x, y + h - pinR); ctx.stroke();
+  } else {
+    ctx.strokeStyle = '#D32F2F';
+    ctx.beginPath();
+    ctx.moveTo(x, y + pinR);
+    ctx.lineTo(x + 24, y + h - pinR - 4);
+    ctx.stroke();
+    // Gap indicator
+    ctx.fillStyle = 'rgba(211,47,47,0.15)';
+    ctx.fillRect(x - 16, y + 2, 44, h - 4);
+    ctx.strokeStyle = '#D32F2F'; ctx.lineWidth = 1; ctx.setLineDash([4, 4]);
+    ctx.strokeRect(x - 16, y + 2, 44, h - 4);
+    ctx.setLineDash([]);
+    ctx.fillStyle = '#D32F2F'; ctx.font = '6px "Press Start 2P"'; ctx.textAlign = 'center';
+    ctx.fillText('OPEN', x, y - 6);
+  }
+
+  // Label
+  ctx.fillStyle = closed ? '#4CAF50' : '#D32F2F';
+  ctx.font = '7px "Press Start 2P"'; ctx.textAlign = 'center';
+  ctx.fillText(label || 'SW', x, y + h + 16);
+  ctx.fillStyle = '#555'; ctx.font = '6px "Press Start 2P"';
+  ctx.fillText('(click)', x, y + h + 26);
+
+  circuitClickAreas.push({ x: x - 22, y: y - 10, w: 52, h: h + 20, sw: swId });
+}
+
+// ---- Series Circuit ----
+function drawSeriesCircuit(ctx, W, H, voltage) {
+  const active = switches[1];
+  const cx = W / 2, cy = H / 2;
+
+  // Layout: rectangle loop
+  // Battery on left side (vertical)
+  // Top: wire from battery+ right to resistor, then to top-right corner
+  // Right: wire down to LED, then to bottom-right corner
+  // Bottom: wire left to switch, then to bottom-left corner
+  // Left: wire up to battery-
+
+  const L = cx - 240; // left x
+  const R = cx + 240; // right x
+  const T = cy - 110; // top y
+  const B = cy + 110; // bottom y
+  const battX = L;
+  const battY = cy;
+  const resX = cx - 40; // resistor center
+  const resW = 60;
+  const ledX = R;
+  const ledY = cy;
+  const swX = cx - 40; // switch left edge on bottom wire
+  const swW = 80;
+
+  // === WIRES (draw behind components) ===
+  // Top wire: battery+ (L, T) --> resistor left edge
+  wireSegment(ctx, L, T, resX - resW/2, T, active, true);
+  // Top wire: resistor right edge --> top-right corner
+  wireSegment(ctx, resX + resW/2, T, R, T, active, true);
+  // Right wire: top-right down to LED top
+  wireSegment(ctx, R, T, R, ledY - 18, active, true);
+  // Right wire: LED bottom to bottom-right
+  wireSegment(ctx, R, ledY + 18, R, B, active, false);
+  // Bottom wire: bottom-right to switch right pin
+  wireSegment(ctx, R, B, swX + swW, B, active, false);
+  // Bottom wire: switch left pin to bottom-left
+  wireSegment(ctx, swX, B, L, B, active, false);
+  // Left wire: bottom-left up to battery-
+  wireSegment(ctx, L, B, L, battY + 34, active, false);
+  // Left wire: battery+ up to top-left
+  wireSegment(ctx, L, battY - 38, L, T, active, true);
+
+  // === Animated current dots (flow clockwise when active) ===
+  if (active) {
+    const t = circuitAnimFrame;
+    // Top wire left half
+    currentDots(ctx, L, T, resX - resW/2, T, t, 3);
+    // Top wire right half
+    currentDots(ctx, resX + resW/2, T, R, T, t + 15, 3);
+    // Right side down
+    currentDots(ctx, R, T, R, B, t + 30, 4);
+    // Bottom wire right half
+    currentDots(ctx, R, B, swX + swW, B, t + 45, 2);
+    // Bottom wire left half
+    currentDots(ctx, swX, B, L, B, t + 55, 2);
+    // Left side up
+    currentDots(ctx, L, B, L, T, t + 65, 4);
+  }
+
+  // === COMPONENTS ===
+  drawBattery(ctx, battX, battY, voltage, 'vertical');
+  drawResistorInline(ctx, resX, T, resW, voltage);
+  drawLED(ctx, ledX, ledY, active, 'LED');
+  drawSwitchInline(ctx, swX, B, swW, switches[1], 'Switch', 1);
+
+  // Corner dots (junction indicators)
+  [[L, T], [R, T], [R, B], [L, B]].forEach(([px, py]) => {
+    ctx.fillStyle = active ? '#aaa' : '#333';
+    ctx.beginPath(); ctx.arc(px, py, 4, 0, Math.PI * 2); ctx.fill();
+  });
+
+  // Title
+  ctx.fillStyle = '#FFD700'; ctx.font = '12px "Press Start 2P"'; ctx.textAlign = 'center';
+  ctx.fillText('SERIES CIRCUIT', cx, 28);
+  // Status
+  ctx.fillStyle = active ? '#7FFF00' : '#D32F2F';
+  ctx.font = '10px "Press Start 2P"';
+  ctx.fillText(active ? 'CURRENT FLOWING' : 'CIRCUIT BROKEN - NO CURRENT', cx, H - 14);
+
+  // Current direction arrow hint
+  if (active) {
+    ctx.fillStyle = 'rgba(255,238,51,0.5)'; ctx.font = '10px "Press Start 2P"'; ctx.textAlign = 'left';
+    ctx.fillText('\u2192', L + 30, T - 8); // right arrow top
+    ctx.fillText('\u2190', R - 60, B + 16); // left arrow bottom
+  }
+
+  // Info
+  const info = document.getElementById('circuitInfo');
+  if (active) {
+    info.innerHTML = `<strong>Series Circuit - ACTIVE</strong><br>Battery: <span class="val">${voltage}V</span> | All components share the <span class="val">same current</span> in one single loop.<br>The <span class="val">resistor limits current</span> to protect the LED from burning out. Electrons flow from − through the resistor, LED, and switch back to +.`;
+  } else {
+    info.innerHTML = `<strong>Series Circuit - BROKEN</strong><br>The switch is <strong style="color:#D32F2F">OPEN</strong> - there is a gap in the wire! Since there is only <span class="val">one path</span>, NO current flows anywhere.<br>The LED is OFF. In a series circuit, if ANY part breaks, <strong>everything stops</strong>. Click the switch to close it!`;
+  }
+}
+
+// ---- Parallel Circuit ----
+function drawParallelCircuit(ctx, W, H, voltage) {
+  const cx = W / 2, cy = H / 2;
+
+  const L = 80;         // left edge (battery)
+  const T = 60;         // top rail y
+  const B = H - 50;     // bottom rail y
+  const battX = L;
+  const battY = cy;
+
+  // 3 branches spread evenly; rails end at last branch (no dead-end wire)
+  const branchStartX = L + 120;
+  const branchGap = 160;
+  const branches = [
+    { x: branchStartX, sw: 1 },
+    { x: branchStartX + branchGap, sw: 2 },
+    { x: branchStartX + branchGap * 2, sw: 3 }
+  ];
+  const railEnd = branches[branches.length - 1].x; // rails end at last branch
+
+  const anyActive = branches.some(b => switches[b.sw]);
+
+  // === Main rails (only extend from battery to last branch) ===
+  // Top rail (positive, red)
+  wireSegment(ctx, L, T, railEnd, T, anyActive, true);
+  // Bottom rail (negative, blue)
+  wireSegment(ctx, L, B, railEnd, B, anyActive, false);
+  // Left: battery- to bottom rail
+  wireSegment(ctx, L, battY + 34, L, B, anyActive, false);
+  // Left: battery+ to top rail
+  wireSegment(ctx, L, battY - 38, L, T, anyActive, true);
+
+  // Dots on rails when any active (only between battery and last branch)
+  if (anyActive) {
+    currentDots(ctx, L, T, railEnd, T, circuitAnimFrame, 5);
+    currentDots(ctx, railEnd, B, L, B, circuitAnimFrame + 30, 5);
+    currentDots(ctx, L, B, L, battY + 34, circuitAnimFrame + 50, 2);
+    currentDots(ctx, L, battY - 38, L, T, circuitAnimFrame + 60, 2);
+  }
+
+  // === Each branch: resistor → LED → switch ===
+  const resH = 34;        // resistor height
+  const resY = T + 42;    // resistor center y
+  const ledY = resY + resH/2 + 30; // LED center y (below resistor)
+  const swY = B - 70;
+  const swH = 50;
+
+  branches.forEach((b, i) => {
+    const on = switches[b.sw];
+    const bx = b.x;
+
+    // Wire from top rail down to resistor top
+    wireSegment(ctx, bx, T, bx, resY - resH/2, on, true);
+    // Wire from resistor bottom to LED top
+    wireSegment(ctx, bx, resY + resH/2, bx, ledY - 18, on, true);
+    // Wire from LED down to switch top pin
+    wireSegment(ctx, bx, ledY + 18, bx, swY, on, false);
+    // Wire from switch bottom pin to bottom rail
+    wireSegment(ctx, bx, swY + swH, bx, B, on, false);
+
+    // Current dots in branch
+    if (on) {
+      currentDots(ctx, bx, T, bx, resY - resH/2, circuitAnimFrame + i * 20, 1);
+      currentDots(ctx, bx, resY + resH/2, bx, ledY - 18, circuitAnimFrame + i * 20 + 8, 1);
+      currentDots(ctx, bx, ledY + 18, bx, swY, circuitAnimFrame + i * 20 + 16, 2);
+      currentDots(ctx, bx, swY + swH, bx, B, circuitAnimFrame + i * 20 + 24, 1);
+    }
+
+    // Resistor
+    drawResistorVert(ctx, bx, resY, resH, 'R' + (i + 1), voltage);
+    // LED
+    drawLED(ctx, bx, ledY, on, 'LED ' + (i + 1));
+    // Vertical switch
+    drawSwitchVert(ctx, bx, swY, swH, switches[b.sw], 'SW ' + (i + 1), b.sw);
+
+    // Junction dots at rail connections
+    ctx.fillStyle = on ? '#aaa' : '#333';
+    ctx.beginPath(); ctx.arc(bx, T, 4, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(bx, B, 4, 0, Math.PI * 2); ctx.fill();
+  });
+
+  // Battery
+  drawBattery(ctx, battX, battY, voltage, 'vertical');
+
+  // Rail end-cap dots (at battery side and last branch)
+  [[L, T], [railEnd, T], [L, B], [railEnd, B]].forEach(([px, py]) => {
+    ctx.fillStyle = anyActive ? '#888' : '#333';
+    ctx.beginPath(); ctx.arc(px, py, 4, 0, Math.PI * 2); ctx.fill();
+  });
+
+  // Title
+  ctx.fillStyle = '#FFD700'; ctx.font = '12px "Press Start 2P"'; ctx.textAlign = 'center';
+  ctx.fillText('PARALLEL CIRCUIT', cx, 28);
+
+  // Rail labels
+  ctx.fillStyle = 'rgba(232,48,48,0.5)'; ctx.font = '7px "Press Start 2P"'; ctx.textAlign = 'left';
+  ctx.fillText('+ RAIL (positive)', L + 4, T - 8);
+  ctx.fillStyle = 'rgba(85,136,204,0.5)';
+  ctx.fillText('\u2013 RAIL (negative)', L + 4, B + 16);
+
+  // Status
+  const onCount = branches.filter(b => switches[b.sw]).length;
+  ctx.fillStyle = anyActive ? '#7FFF00' : '#D32F2F';
+  ctx.font = '10px "Press Start 2P"'; ctx.textAlign = 'center';
+  ctx.fillText(anyActive ? `${onCount}/3 BRANCHES ACTIVE` : 'ALL BRANCHES OFF', cx, H - 8);
+
+  // Info
+  const info = document.getElementById('circuitInfo');
+  if (anyActive) {
+    const offBranches = branches.filter(b => !switches[b.sw]).length;
+    info.innerHTML = `<strong>Parallel Circuit - ${onCount} branch(es) ACTIVE</strong><br>Battery: <span class="val">${voltage}V</span> | Each branch gets the <span class="val">full ${voltage}V</span> independently.<br>Each branch has a <span class="val">resistor</span> to limit current and protect the LED from burning out.<br>${offBranches > 0 ? `${offBranches} branch(es) are OFF (switch open), but the others still work! That's the advantage of parallel circuits.` : 'All 3 LEDs are ON. Each has its own independent path for current. Breaking one path doesn\'t affect the others.'}`;
+  } else {
+    info.innerHTML = `<strong>Parallel Circuit - ALL OFF</strong><br>Every switch is <strong style="color:#D32F2F">OPEN</strong>. No current can flow through any branch.<br>Click a switch on the diagram (or use the buttons) to close it and watch that branch light up <strong>independently</strong>!`;
+  }
+}
+
+// Animate circuit
+let circuitAnimId = null;
+function animateCircuit() {
+  circuitAnimFrame++;
+  drawCircuit();
+  circuitAnimId = requestAnimationFrame(animateCircuit);
+}
+
+// ============ BUOYANCY SIMULATOR ============
+let buoyancyAnimY = 190;
+let buoyancyTargetY = 190;
+let buoyancyBubbles = [];
+
+function updateBuoyancy() {
+  const weight = parseInt(document.getElementById('weightSlider').value);
+  const buoyancy = parseInt(document.getElementById('buoyancySlider').value);
+  const ballast = parseInt(document.getElementById('ballastSlider').value);
+
+  document.getElementById('weightVal').textContent = weight + ' N';
+  document.getElementById('buoyancyVal').textContent = buoyancy + ' N';
+  document.getElementById('ballastVal').textContent = ballast + ' N';
+
+  drawBuoyancy(weight, buoyancy, ballast);
+  addXP(1);
+}
+
+function drawBuoyancy(weight, buoyancy, ballast) {
+  const canvas = document.getElementById('buoyancyCanvas');
+  const ctx = canvas.getContext('2d');
+  const W = canvas.width, H = canvas.height;
+
+  const totalWeight = weight + ballast;
+  const netForce = buoyancy - totalWeight;
+  const waterLine = 120;
+
+  // Determine Y position (ROV center). The ROV is 50px tall.
+  // Physically: buoyancy only acts when the object is in the fluid.
+  // Positive buoyancy: ROV floats AT the surface, partially submerged.
+  //   Higher net force = less submerged (rides higher), but never above water.
+  //   ROV center stays at or below waterLine (top of ROV can break surface).
+  // Neutral: hovers at mid-depth, fully submerged.
+  // Negative: sinks toward bottom.
+  const rovHalfH = 25;
+  if (netForce > 5) {
+    // Float at surface: more buoyancy = less submerged
+    // ROV top can reach waterLine at most (center = waterLine + rovHalfH)
+    // At extreme buoyancy, ~80% of ROV above water (center near waterLine - 15)
+    // But center never goes above waterLine - ~15 (ROV bottom still touching water)
+    const surfaceMin = waterLine - 15; // highest: mostly above water, bottom still in
+    const surfaceMax = waterLine + 20; // lowest at-surface position
+    const ratio = Math.min(netForce / 60, 1); // 0 to 1
+    buoyancyTargetY = surfaceMax - ratio * (surfaceMax - surfaceMin);
+  } else if (netForce < -5) {
+    // Sink: more negative = deeper
+    buoyancyTargetY = waterLine + 50 + Math.min(Math.abs(netForce), 150);
+  } else {
+    // Neutral buoyancy: hover at mid-depth
+    buoyancyTargetY = waterLine + 100;
+  }
+  buoyancyTargetY = Math.max(waterLine - 15, Math.min(H - 60, buoyancyTargetY));
+
+  // Smooth animation
+  buoyancyAnimY += (buoyancyTargetY - buoyancyAnimY) * 0.08;
+
+  ctx.clearRect(0, 0, W, H);
+
+  // Sky
+  ctx.fillStyle = '#1a2a4a';
+  ctx.fillRect(0, 0, W, waterLine);
+
+  // Water
+  const waterGrad = ctx.createLinearGradient(0, waterLine, 0, H);
+  waterGrad.addColorStop(0, '#1a4a8a');
+  waterGrad.addColorStop(0.5, '#0d2d5a');
+  waterGrad.addColorStop(1, '#061830');
+  ctx.fillStyle = waterGrad;
+  ctx.fillRect(0, waterLine, W, H - waterLine);
+
+  // Water surface wave
+  ctx.strokeStyle = 'rgba(74,237,217,0.3)';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  for (let x = 0; x < W; x += 4) {
+    ctx.lineTo(x, waterLine + Math.sin((x + Date.now() / 300) * 0.05) * 3);
+  }
+  ctx.stroke();
+
+  // Bubbles
+  if (buoyancyAnimY > waterLine) {
+    if (Math.random() < 0.1) {
+      buoyancyBubbles.push({ x: W / 2 + (Math.random() - 0.5) * 60, y: buoyancyAnimY, r: 2 + Math.random() * 4 });
+    }
+  }
+  buoyancyBubbles = buoyancyBubbles.filter(b => {
+    b.y -= 1.5;
+    b.x += (Math.random() - 0.5) * 0.5;
+    if (b.y < waterLine) return false;
+    ctx.beginPath();
+    ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(74,237,217,0.25)';
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(74,237,217,0.4)';
+    ctx.lineWidth = 1;
+    ctx.stroke();
+    return true;
+  });
+
+  // ROV (pixel box style)
+  const rx = W / 2 - 40, ry = buoyancyAnimY - 25;
+  ctx.fillStyle = '#555';
+  ctx.fillRect(rx, ry, 80, 50);
+  ctx.strokeStyle = '#777';
+  ctx.lineWidth = 3;
+  ctx.strokeRect(rx, ry, 80, 50);
+  // Propellers
+  ctx.fillStyle = '#888';
+  ctx.fillRect(rx - 12, ry + 10, 12, 8);
+  ctx.fillRect(rx + 80, ry + 10, 12, 8);
+  ctx.fillRect(rx - 12, ry + 30, 12, 8);
+  ctx.fillRect(rx + 80, ry + 30, 12, 8);
+  // Camera eye
+  ctx.fillStyle = netForce > 5 ? '#7FFF00' : netForce < -5 ? '#D32F2F' : '#4AEDD9';
+  ctx.fillRect(rx + 32, ry + 14, 16, 12);
+  ctx.fillStyle = '#111';
+  ctx.fillRect(rx + 36, ry + 18, 8, 4);
+  // ROV label
+  ctx.fillStyle = '#FFD700';
+  ctx.font = '8px "Press Start 2P"';
+  ctx.textAlign = 'center';
+  ctx.fillText('ROV', W / 2, ry - 6);
+
+  // Force arrows
+  const arrowX = W / 2 + 100;
+  // Weight arrow (down)
+  ctx.strokeStyle = '#D32F2F';
+  ctx.lineWidth = 3;
+  const wArrowLen = Math.min(totalWeight, 80);
+  ctx.beginPath();
+  ctx.moveTo(arrowX, buoyancyAnimY);
+  ctx.lineTo(arrowX, buoyancyAnimY + wArrowLen);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(arrowX - 6, buoyancyAnimY + wArrowLen - 8);
+  ctx.lineTo(arrowX, buoyancyAnimY + wArrowLen);
+  ctx.lineTo(arrowX + 6, buoyancyAnimY + wArrowLen - 8);
+  ctx.fillStyle = '#D32F2F';
+  ctx.fill();
+  ctx.fillStyle = '#ff6666';
+  ctx.font = '8px "Press Start 2P"';
+  ctx.textAlign = 'left';
+  ctx.fillText(`Weight: ${totalWeight}N`, arrowX + 10, buoyancyAnimY + wArrowLen / 2 + 4);
+
+  // Buoyancy arrow (up) - always shown since ROV is always in or at water
+  ctx.strokeStyle = '#4AEDD9';
+  ctx.lineWidth = 3;
+  const bArrowLen = Math.min(buoyancy, 80);
+  ctx.beginPath();
+  ctx.moveTo(arrowX - 50, buoyancyAnimY);
+  ctx.lineTo(arrowX - 50, buoyancyAnimY - bArrowLen);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(arrowX - 56, buoyancyAnimY - bArrowLen + 8);
+  ctx.lineTo(arrowX - 50, buoyancyAnimY - bArrowLen);
+  ctx.lineTo(arrowX - 44, buoyancyAnimY - bArrowLen + 8);
+  ctx.fillStyle = '#4AEDD9';
+  ctx.fill();
+  ctx.fillStyle = '#4AEDD9';
+  ctx.textAlign = 'right';
+  ctx.fillText(`Buoyancy: ${buoyancy}N`, arrowX - 58, buoyancyAnimY - bArrowLen / 2 + 4);
+
+  // Water line label
+  ctx.fillStyle = 'rgba(74,237,217,0.6)';
+  ctx.font = '8px "Press Start 2P"';
+  ctx.textAlign = 'left';
+  ctx.fillText('WATER SURFACE', 10, waterLine - 6);
+
+  // Determine state
+  let state, stateColor;
+  if (netForce > 5) {
+    state = 'POSITIVE BUOYANCY (FLOATS)';
+    stateColor = '#7FFF00';
+  } else if (netForce < -5) {
+    state = 'NEGATIVE BUOYANCY (SINKS)';
+    stateColor = '#D32F2F';
+  } else {
+    state = 'NEUTRAL BUOYANCY (HOVERS)';
+    stateColor = '#4AEDD9';
+  }
+
+  ctx.fillStyle = stateColor;
+  ctx.font = '11px "Press Start 2P"';
+  ctx.textAlign = 'center';
+  ctx.fillText(state, W / 2, 30);
+
+  // Info box
+  const info = document.getElementById('buoyancyInfo');
+  if (netForce > 5) {
+    info.innerHTML = `<strong>Positive Buoyancy</strong><br>Buoyant force (<span class="val">${buoyancy}N</span>) > Total weight (<span class="val">${totalWeight}N</span>)<br>Net force = <span class="val">${netForce}N upward</span> - the ROV <strong>floats at the surface</strong>! The stronger the buoyancy, the higher it rides (less submerged). It won't leave the water — buoyancy only works when the object is in the fluid.${ballast > 0 ? '<br>Ballast adds ' + ballast + 'N of weight, pulling the ROV deeper.' : ''}`;
+  } else if (netForce < -5) {
+    info.innerHTML = `<strong>Negative Buoyancy</strong><br>Total weight (<span class="val">${totalWeight}N</span>) > Buoyant force (<span class="val">${buoyancy}N</span>)<br>Net force = <span class="val">${Math.abs(netForce)}N downward</span> - the ROV <strong>sinks</strong>!${ballast > 0 ? '<br>Ballast adds ' + ballast + 'N of extra weight.' : ''}`;
+  } else {
+    info.innerHTML = `<strong>Neutral Buoyancy</strong><br>Buoyant force (<span class="val">${buoyancy}N</span>) ≈ Total weight (<span class="val">${totalWeight}N</span>)<br>Net force ≈ <span class="val">0N</span> - the ROV <strong>hovers</strong> in place! This is the ideal state for exploring.${ballast > 0 ? '<br>Ballast (' + ballast + 'N) helps fine-tune the balance.' : ''}`;
+  }
+}
+
+// Animate buoyancy
+function animateBuoyancy() {
+  const weight = parseInt(document.getElementById('weightSlider').value);
+  const buoyancy = parseInt(document.getElementById('buoyancySlider').value);
+  const ballast = parseInt(document.getElementById('ballastSlider').value);
+  drawBuoyancy(weight, buoyancy, ballast);
+  requestAnimationFrame(animateBuoyancy);
+}
+
+// ============ RESISTOR COLOR CODE DECODER ============
+const resistorColors = [
+  { name: 'Black',  hex: '#111111', value: 0 },
+  { name: 'Brown',  hex: '#8B4513', value: 1 },
+  { name: 'Red',    hex: '#D32F2F', value: 2 },
+  { name: 'Orange', hex: '#FF6600', value: 3 },
+  { name: 'Yellow', hex: '#FFD700', value: 4 },
+  { name: 'Green',  hex: '#4CAF50', value: 5 },
+  { name: 'Blue',   hex: '#2196F3', value: 6 },
+  { name: 'Purple', hex: '#9B59B6', value: 7 },
+  { name: 'Gray',   hex: '#7F7F7F', value: 8 },
+  { name: 'White',  hex: '#EEEEEE', value: 9 }
+];
+
+let selectedBands = [1, 0, 0]; // Brown, Black, Black = 10 ohms default
+
+function initResistorPickers() {
+  ['band1Picker', 'band2Picker', 'band3Picker'].forEach((pickerId, bandIdx) => {
+    const container = document.getElementById(pickerId);
+    container.innerHTML = '';
+    resistorColors.forEach((c, colorIdx) => {
+      const btn = document.createElement('div');
+      btn.className = 'band-color-btn' + (selectedBands[bandIdx] === colorIdx ? ' selected' : '');
+      btn.style.background = c.hex;
+      btn.title = c.name + ' (' + c.value + ')';
+      btn.onclick = () => {
+        selectedBands[bandIdx] = colorIdx;
+        initResistorPickers(); // refresh selection
+        drawResistor();
+        addXP(1);
+      };
+      container.appendChild(btn);
+    });
+  });
+}
+
+function drawResistor() {
+  const canvas = document.getElementById('resistorCanvas');
+  const ctx = canvas.getContext('2d');
+  const W = canvas.width, H = canvas.height;
+
+  ctx.clearRect(0, 0, W, H);
+  ctx.fillStyle = '#111118';
+  ctx.fillRect(0, 0, W, H);
+
+  const cx = W / 2, cy = H / 2;
+
+  // Wire leads
+  ctx.strokeStyle = '#888';
+  ctx.lineWidth = 4;
+  ctx.beginPath();
+  ctx.moveTo(cx - 200, cy);
+  ctx.lineTo(cx - 100, cy);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(cx + 100, cy);
+  ctx.lineTo(cx + 200, cy);
+  ctx.stroke();
+
+  // Resistor body
+  ctx.fillStyle = '#c4a87a';
+  const bodyW = 200, bodyH = 60;
+  ctx.beginPath();
+  ctx.roundRect(cx - bodyW/2, cy - bodyH/2, bodyW, bodyH, 8);
+  ctx.fill();
+  ctx.strokeStyle = '#a08050';
+  ctx.lineWidth = 3;
+  ctx.stroke();
+
+  // Color bands
+  const bandPositions = [cx - 55, cx - 10, cx + 35];
+  const bandWidth = 22;
+
+  selectedBands.forEach((colorIdx, i) => {
+    const color = resistorColors[colorIdx];
+    ctx.fillStyle = color.hex;
+    ctx.fillRect(bandPositions[i], cy - bodyH/2 + 4, bandWidth, bodyH - 8);
+    ctx.strokeStyle = 'rgba(0,0,0,0.3)';
+    ctx.lineWidth = 1;
+    ctx.strokeRect(bandPositions[i], cy - bodyH/2 + 4, bandWidth, bodyH - 8);
+  });
+
+  // Calculate value
+  const band1 = resistorColors[selectedBands[0]].value;
+  const band2 = resistorColors[selectedBands[1]].value;
+  const multiplier = Math.pow(10, resistorColors[selectedBands[2]].value);
+  const resistance = (band1 * 10 + band2) * multiplier;
+
+  // Display value
+  let displayVal;
+  if (resistance >= 1000000) displayVal = (resistance / 1000000) + 'M';
+  else if (resistance >= 1000) displayVal = (resistance / 1000) + 'k';
+  else displayVal = resistance.toString();
+
+  ctx.fillStyle = '#FFD700';
+  ctx.font = '14px "Press Start 2P"';
+  ctx.textAlign = 'center';
+  ctx.fillText(displayVal + '\u2126', cx, 28);
+
+  // Band labels
+  ctx.font = '7px "Press Start 2P"';
+  ctx.fillStyle = '#aaa';
+  ctx.fillText(resistorColors[selectedBands[0]].name, bandPositions[0] + bandWidth/2, cy + bodyH/2 + 16);
+  ctx.fillText(resistorColors[selectedBands[1]].name, bandPositions[1] + bandWidth/2, cy + bodyH/2 + 16);
+  ctx.fillText('x' + multiplier, bandPositions[2] + bandWidth/2, cy + bodyH/2 + 16);
+
+  // Update info
+  const info = document.getElementById('resistorInfo');
+  info.innerHTML = `<strong>Calculation:</strong> First digit: <span class="val">${band1}</span> (${resistorColors[selectedBands[0]].name}) | Second digit: <span class="val">${band2}</span> (${resistorColors[selectedBands[1]].name}) | Multiplier: <span class="val">x${multiplier.toLocaleString()}</span> (${resistorColors[selectedBands[2]].name})<br>( ${band1} x 10 + ${band2} ) x ${multiplier.toLocaleString()} = <strong style="color:var(--xp-green)">${displayVal}\u2126</strong>`;
+}
+
+// ============ BATTERY VOLTAGE COMPARISON ============
+const batteryData = [
+  { name: 'D Cell', voltage: 1.5, type: 'Alkaline', color: '#7FFF00',
+    desc: 'Standard 1.5V alkaline battery. Used in flashlights and toys.' },
+  { name: 'Button', voltage: 3, type: 'Lithium', color: '#4AEDD9',
+    desc: 'Small 3V lithium coin cell. Used in watches and small electronics.' },
+  { name: '9V', voltage: 9, type: 'Alkaline', color: '#FFD700',
+    desc: '9 Volt battery. Used in smoke detectors and guitar pedals.' },
+  { name: 'Car', voltage: 12.6, type: 'Lead-acid', color: '#FF6600',
+    desc: '12.6V lead-acid battery. Powers car starters and electronics.' }
+];
+
+let voltageHover = -1;
+
+function drawVoltageChart() {
+  const canvas = document.getElementById('voltageCanvas');
+  const ctx = canvas.getContext('2d');
+  const W = canvas.width, H = canvas.height;
+
+  ctx.clearRect(0, 0, W, H);
+  ctx.fillStyle = '#111118';
+  ctx.fillRect(0, 0, W, H);
+
+  const margin = { top: 50, bottom: 50, left: 80, right: 40 };
+  const chartW = W - margin.left - margin.right;
+  const chartH = H - margin.top - margin.bottom;
+  const maxV = 14;
+  const barWidth = chartW / batteryData.length * 0.6;
+  const barGap = chartW / batteryData.length;
+
+  // Y axis
+  ctx.strokeStyle = '#444';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(margin.left, margin.top);
+  ctx.lineTo(margin.left, H - margin.bottom);
+  ctx.lineTo(W - margin.right, H - margin.bottom);
+  ctx.stroke();
+
+  // Y axis labels
+  ctx.fillStyle = '#888';
+  ctx.font = '8px "Press Start 2P"';
+  ctx.textAlign = 'right';
+  for (let v = 0; v <= maxV; v += 2) {
+    const y = H - margin.bottom - (v / maxV) * chartH;
+    ctx.fillText(v + 'V', margin.left - 10, y + 4);
+    ctx.strokeStyle = 'rgba(255,255,255,0.05)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(margin.left, y);
+    ctx.lineTo(W - margin.right, y);
+    ctx.stroke();
+  }
+
+  // Bars
+  batteryData.forEach((batt, i) => {
+    const x = margin.left + barGap * i + (barGap - barWidth) / 2;
+    const barH = (batt.voltage / maxV) * chartH;
+    const y = H - margin.bottom - barH;
+
+    // Bar - solid fill (not gradient, since these represent nominal voltage, not charge level)
+    ctx.fillStyle = batt.color;
+    ctx.fillRect(x, y, barWidth, barH);
+
+    // Border
+    ctx.strokeStyle = voltageHover === i ? '#fff' : batt.color;
+    ctx.lineWidth = voltageHover === i ? 3 : 2;
+    ctx.strokeRect(x, y, barWidth, barH);
+
+    // Voltage label on bar
+    ctx.fillStyle = '#fff';
+    ctx.font = '10px "Press Start 2P"';
+    ctx.textAlign = 'center';
+    ctx.fillText(batt.voltage + 'V', x + barWidth / 2, y - 8);
+
+    // Name below
+    ctx.fillStyle = '#aaa';
+    ctx.font = '8px "Press Start 2P"';
+    ctx.fillText(batt.name, x + barWidth / 2, H - margin.bottom + 18);
+
+    // Store hit box
+    batt._x = x;
+    batt._y = y;
+    batt._w = barWidth;
+    batt._h = barH;
+  });
+
+  // Title
+  ctx.fillStyle = '#FFD700';
+  ctx.font = '11px "Press Start 2P"';
+  ctx.textAlign = 'center';
+  ctx.fillText('BATTERY VOLTAGES', W / 2, 28);
+}
+
+// Click handler for voltage chart
+document.getElementById('voltageCanvas').addEventListener('click', function(e) {
+  const canvas = this;
+  const rect = canvas.getBoundingClientRect();
+  const scaleX = canvas.width / rect.width;
+  const scaleY = canvas.height / rect.height;
+  const mx = (e.clientX - rect.left) * scaleX;
+  const my = (e.clientY - rect.top) * scaleY;
+
+  batteryData.forEach((batt, i) => {
+    if (mx >= batt._x && mx <= batt._x + batt._w && my >= batt._y && my <= batt._y + batt._h + 50) {
+      voltageHover = i;
+      drawVoltageChart();
+      document.getElementById('voltageInfo').innerHTML = `<strong>${batt.name} Battery</strong> | Type: <span class="val">${batt.type}</span> | Voltage: <span class="val">${batt.voltage}V</span><br>${batt.desc}`;
+      addXP(1);
+    }
+  });
+});
+
+// ============ STUDY TAB BATTERY DRAWINGS ============
+function drawStudyBatteries() {
+  // D Cell - tall cylinder
+  (function() {
+    const c = document.getElementById('battDCell');
+    if (!c) return;
+    const ctx = c.getContext('2d');
+    const cx = 25, w = 22, h = 52, top = 18;
+    // Positive terminal nub
+    ctx.fillStyle = '#ccc';
+    ctx.fillRect(cx - 4, top - 6, 8, 7);
+    ctx.strokeStyle = '#999';
+    ctx.lineWidth = 1;
+    ctx.strokeRect(cx - 4, top - 6, 8, 7);
+    // Body
+    ctx.fillStyle = '#4478aa';
+    ctx.beginPath();
+    ctx.moveTo(cx - w/2, top);
+    ctx.lineTo(cx + w/2, top);
+    ctx.lineTo(cx + w/2, top + h);
+    ctx.lineTo(cx - w/2, top + h);
+    ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle = '#336699';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    // Label band
+    ctx.fillStyle = '#224466';
+    ctx.fillRect(cx - w/2, top + 14, w, 20);
+    // + and -
+    ctx.fillStyle = '#fff';
+    ctx.font = 'bold 10px monospace';
+    ctx.textAlign = 'center';
+    ctx.fillText('+', cx, top + 8);
+    ctx.fillText('−', cx, top + h - 4);
+    // Flat bottom
+    ctx.fillStyle = '#999';
+    ctx.fillRect(cx - w/2, top + h, w, 3);
+  })();
+
+  // Button cell - flat coin
+  (function() {
+    const c = document.getElementById('battButton');
+    if (!c) return;
+    const ctx = c.getContext('2d');
+    const cx = 25, cy = 50, r = 18, h = 10;
+    // Side
+    ctx.fillStyle = '#aaa';
+    ctx.fillRect(cx - r, cy, r * 2, h);
+    ctx.strokeStyle = '#888';
+    ctx.lineWidth = 1;
+    ctx.strokeRect(cx - r, cy, r * 2, h);
+    // Top face
+    ctx.fillStyle = '#ccc';
+    ctx.beginPath();
+    ctx.ellipse(cx, cy, r, 6, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = '#999';
+    ctx.stroke();
+    // Inner ring on top
+    ctx.beginPath();
+    ctx.ellipse(cx, cy, r - 5, 3.5, 0, 0, Math.PI * 2);
+    ctx.strokeStyle = '#aaa';
+    ctx.stroke();
+    // + on top
+    ctx.fillStyle = '#666';
+    ctx.font = 'bold 10px monospace';
+    ctx.textAlign = 'center';
+    ctx.fillText('+', cx, cy + 4);
+    // Bottom rim
+    ctx.fillStyle = '#999';
+    ctx.beginPath();
+    ctx.ellipse(cx, cy + h, r, 6, 0, 0, Math.PI);
+    ctx.fill();
+  })();
+
+  // 9V - rectangular with snap terminals
+  (function() {
+    const c = document.getElementById('batt9V');
+    if (!c) return;
+    const ctx = c.getContext('2d');
+    const cx = 25, w = 24, h = 44, top = 22;
+    // Snap terminals
+    ctx.fillStyle = '#ccc';
+    // Small circle (negative)
+    ctx.beginPath();
+    ctx.arc(cx - 5, top - 2, 4, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = '#999';
+    ctx.lineWidth = 1;
+    ctx.stroke();
+    // Small hex/large circle (positive)
+    ctx.beginPath();
+    ctx.arc(cx + 5, top - 2, 3, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    // − and + labels
+    ctx.fillStyle = '#aaa';
+    ctx.font = '7px monospace';
+    ctx.textAlign = 'center';
+    ctx.fillText('−', cx - 5, top - 9);
+    ctx.fillText('+', cx + 5, top - 9);
+    // Body
+    ctx.fillStyle = '#222';
+    ctx.fillRect(cx - w/2, top, w, h);
+    ctx.strokeStyle = '#444';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(cx - w/2, top, w, h);
+    // Gold top section
+    ctx.fillStyle = '#b8860b';
+    ctx.fillRect(cx - w/2, top, w, 12);
+    // Label
+    ctx.fillStyle = '#ffcc00';
+    ctx.font = 'bold 9px monospace';
+    ctx.textAlign = 'center';
+    ctx.fillText('9V', cx, top + 34);
+    // Bottom
+    ctx.fillStyle = '#333';
+    ctx.fillRect(cx - w/2, top + h, w, 2);
+  })();
+
+  // Car battery - large box with posts
+  (function() {
+    const c = document.getElementById('battCar');
+    if (!c) return;
+    const ctx = c.getContext('2d');
+    const cx = 40, w = 56, h = 38, top = 28;
+    // Terminal posts
+    ctx.fillStyle = '#888';
+    ctx.fillRect(cx - 18, top - 10, 7, 12);
+    ctx.fillRect(cx + 11, top - 10, 7, 12);
+    // Post tops (red +, black -)
+    ctx.fillStyle = '#cc3333';
+    ctx.fillRect(cx - 18, top - 12, 7, 4);
+    ctx.fillStyle = '#333';
+    ctx.fillRect(cx + 11, top - 12, 7, 4);
+    // + and - labels
+    ctx.fillStyle = '#ff5555';
+    ctx.font = 'bold 8px monospace';
+    ctx.textAlign = 'center';
+    ctx.fillText('+', cx - 14.5, top - 14);
+    ctx.fillStyle = '#aaa';
+    ctx.fillText('−', cx + 14.5, top - 14);
+    // Body
+    ctx.fillStyle = '#1a1a1a';
+    ctx.fillRect(cx - w/2, top, w, h);
+    ctx.strokeStyle = '#444';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(cx - w/2, top, w, h);
+    // Top ridge
+    ctx.fillStyle = '#333';
+    ctx.fillRect(cx - w/2, top, w, 5);
+    // Label
+    ctx.fillStyle = '#888';
+    ctx.font = '6px monospace';
+    ctx.textAlign = 'center';
+    ctx.fillText('12V', cx, top + 20);
+    ctx.fillText('LEAD-ACID', cx, top + 30);
+    // Handle
+    ctx.strokeStyle = '#555';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(cx - 15, top);
+    ctx.lineTo(cx - 15, top - 4);
+    ctx.lineTo(cx + 15, top - 4);
+    ctx.lineTo(cx + 15, top);
+    ctx.stroke();
+  })();
+}
+drawStudyBatteries();
+
+// ============ INIT ============
+initFlashcards();
+
+// Start explore animations when tab is shown
+const origShowSection = showSection;
+function showSectionEnhanced(id) {
+  // Use the original nav logic inline since we can't easily wrap
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav button').forEach(b => b.classList.remove('active'));
+  document.getElementById('section-' + id).classList.add('active');
+  if (event && event.target) event.target.classList.add('active');
+
+  if (id === 'flashcards') initFlashcards();
+  if (id === 'quiz') startQuiz();
+  if (id === 'match') startMatch();
+
+  if (id === 'explore') {
+    initResistorPickers();
+    drawResistor();
+    drawVoltageChart();
+    drawCircuit();
+    animateBuoyancy();
+    if (!circuitAnimId) animateCircuit();
+  }
+}
+// Override
+showSection = showSectionEnhanced;
+</script>
+
+</body>
+</html>
